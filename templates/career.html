@@ -40,8 +40,15 @@
         <p role="status">{{ message }}</p>
     {% endfor %}
 
-    {% if page in ('login', 'register') %}
-        <h1>{{ 'Create an account' if page == 'register' else 'Sign in' }}</h1>
+    {% if page == 'sign_in_options' %}
+        <h1>Sign in to CareerForge</h1>
+        <section>
+            <p><a class="button" href="{{ url_for('career.role_login', role='student') }}">Student sign in</a></p>
+            <p><a class="button" href="{{ url_for('career.role_login', role='recruiter') }}">Recruiter sign in</a></p>
+            <p>New to CareerForge? <a href="{{ url_for('career.register') }}">Create an account</a></p>
+        </section>
+    {% elif page in ('login', 'register') %}
+        <h1>{{ 'Create an account' if page == 'register' else role | title ~ ' sign in' }}</h1>
         <section>
             <form method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -68,6 +75,7 @@
             {% if page == 'register' %}
                 <p>Already registered? <a href="{{ url_for('career.login') }}">Sign in</a></p>
             {% else %}
+                <p><a href="{{ url_for('career.login') }}">Choose another sign-in option</a></p>
                 <p>New to CareerForge? <a href="{{ url_for('career.register') }}">Create an account</a></p>
             {% endif %}
         </section>
