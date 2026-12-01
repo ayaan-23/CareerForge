@@ -85,7 +85,7 @@ def init_career(app, limiter):
     app.config.setdefault("CAREER_DATABASE", Path(app.instance_path) / "career.sqlite3")
     app.register_blueprint(career)
     app.teardown_appcontext(close_db)
-    for endpoint in ("career.login", "career.register"):
+    for endpoint in ("career.role_login", "career.register"):
         app.view_functions[endpoint] = limiter.limit(
             "10 per minute", methods=["POST"]
         )(app.view_functions[endpoint])
@@ -171,24 +171,33 @@ def register():
         flash("That email is already registered. Sign in with your existing account.")
         return render_template("career.html", page="register"), 409
     flash("Account created. Sign in to continue.")
-    return redirect(url_for("career.login"))
+    return redirect(url_for("career.role_login", role=role))
 
 
-@career.route("/login", methods=["GET", "POST"])
+@career.get("/login")
 def login():
     if g.career_user:
         return redirect(url_for("career.dashboard"))
+    return render_template("career.html", page="sign_in_options")
+
+
+@career.route("/login/<role>", methods=["GET", "POST"])
+def role_login(role):
+    if role not in ROLES:
+        abort(404)
+    if g.career_user:
+        return redirect(url_for("career.dashboard"))
     if request.method == "GET":
-        return render_template("career.html", page="login")
+        return render_template("career.html", page="login", role=role)
 
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
     user = get_db().execute(
-        "SELECT id, password_hash FROM users WHERE email = ?", (email,)
+        "SELECT id, password_hash FROM users WHERE email = ? AND role = ?", (email, role)
     ).fetchone()
     if not user or len(password) > 128 or not check_password_hash(user["password_hash"], password):
         flash("Email or password is incorrect.")
-        return render_template("career.html", page="login"), 401
+        return render_template("career.html", page="login", role=role), 401
 
     session.clear()
     session["career_user_id"] = user["id"]
