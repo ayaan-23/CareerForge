@@ -1,530 +1,87 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CareerForge | Mock Interview Results</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interview feedback | CareerForge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
     <style>
-        /* ==========================================
-           CAREERFORGE - MIDNIGHT BLACK & WHITE THEME
-           MOCK INTERVIEW RESULTS
-           ========================================== */
-
-        :root {
-            --bg: #111111;
-            --card: #202020;
-            --card-alt: #292929;
-            --accent: #ffffff;
-            --accent-muted: #eeeeee;
-            --text: #F5F5F5;
-            --muted: #B9B9B9;
-            --border: #414141;
-            --green: #dddddd;
-            --red: #eeeeee;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            width: 100%;
-            min-height: 100%;
-            margin: 0;
-        }
-
-        body {
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background: var(--bg) !important;
-            color: var(--text) !important;
-            overflow-x: hidden;
-        }
-
-        /* Main container */
-
-        .result-container {
-            width: 100%;
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 28px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            box-shadow: 0 12px 35px rgba(0,0,0,.3);
-        }
-
-        /* Headings */
-
-        h1,
-        h2 {
-            text-align: center;
-            color: var(--accent-muted);
-        }
-
-        h1 {
-            font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            font-size: 25px;
-        }
-
-        h3 {
-            color: var(--accent-muted);
-            line-height: 1.5;
-        }
-
-        h4 {
-            color: var(--accent-muted);
-        }
-
-        p,
-        li,
-        span {
-            color: var(--muted);
-            line-height: 1.7;
-        }
-
-        strong {
-            color: var(--accent-muted);
-        }
-
-        /* Overall score */
-
-        .score-card {
-            background: var(--card-alt);
-            padding: 28px;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            text-align: center;
-            margin: 25px 0;
-        }
-
-        .score {
-            font-size: 58px;
-            font-weight: 800;
-            color: var(--accent);
-            margin: 15px 0;
-        }
-
-        /* Evaluation breakdown */
-
-        .breakdown {
-            margin-top: 30px;
-            text-align: left;
-        }
-
-        .breakdown h3 {
-            margin-bottom: 20px;
-        }
-
-        .evaluation-details {
-            background: #1B1B1B !important;
-            color: var(--text) !important;
-            padding: 20px;
-            margin: 15px 0;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-
-        .evaluation-details p {
-            margin: 10px 0;
-        }
-
-        /* Question-wise answer cards */
-
-        .answer-card {
-            display: block;
-            width: 100%;
-            background: var(--card-alt) !important;
-            color: var(--text) !important;
-            padding: 25px;
-            border-radius: 12px;
-            margin: 25px 0;
-            border: 1px solid var(--border);
-            overflow-wrap: anywhere;
-        }
-
-        .category {
-            display: inline-block;
-            color: var(--accent-muted) !important;
-            background: #303030;
-            border: 1px solid #686868;
-            font-weight: bold;
-            padding: 7px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
-
-        .answer-card h3 {
-            line-height: 1.5;
-            margin-top: 20px;
-        }
-
-        .answer-card p,
-        .answer-card li {
-            line-height: 1.8;
-        }
-
-        .answer-card ul {
-            padding-left: 25px;
-        }
-
-        /* Grammar feedback */
-
-        .grammar-feedback {
-            width: 100%;
-            background: #292929 !important;
-            border-left: 5px solid var(--accent);
-            border-radius: 9px;
-            padding: 20px;
-            margin-top: 22px;
-        }
-
-        .grammar-feedback h4 {
-            color: var(--accent-muted);
-            margin-top: 0;
-        }
-
-        /* Suggested answer */
-
-        .suggested-answer {
-            width: 100%;
-            background: #242424 !important;
-            border-left: 5px solid var(--accent-muted);
-            padding: 20px;
-            margin-top: 22px;
-            border-radius: 9px;
-        }
-
-        .suggested-answer h4 {
-            color: var(--accent-muted);
-            margin-top: 0;
-        }
-
-        .suggested-answer p {
-            line-height: 1.8;
-        }
-
-        /* Buttons */
-
-        .back-button {
-            display: inline-block;
-            background: var(--accent);
-            color: #111111 !important;
-            padding: 15px 25px;
-            border-radius: 8px;
-            text-decoration: none;
-            margin: 10px;
-            font-size: 16px;
-            font-weight: bold;
-            transition: .25s ease;
-        }
-
-        .try-again-btn {
-            background: var(--accent);
-            color: #111111;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin: 10px;
-            transition: .25s ease;
-        }
-
-        .try-again-btn:hover,
-        .back-button:hover {
-            background: var(--accent-muted);
-            transform: translateY(-2px);
-        }
-
-        .result-actions {
-            text-align: center;
-            margin: 35px 0;
-        }
-
-        /* Footer */
-
-        .result-footer {
-            text-align: center;
-            color: #777777;
-            font-size: 13px;
-            margin: 30px auto 10px;
-            line-height: 1.8;
-        }
-
-        .result-footer a {
-            color: var(--accent-muted);
-            text-decoration: none;
-        }
-
-        .result-footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Responsive design */
-
-        @media (max-width: 600px) {
-
-            body {
-                padding: 8px;
-            }
-
-            .result-container {
-                padding: 15px;
-                margin: 12px auto;
-            }
-
-            h1 {
-                font-size: 25px;
-            }
-
-            h2 {
-                font-size: 21px;
-            }
-
-            .answer-card {
-                padding: 17px;
-            }
-
-            .score {
-                font-size: 43px;
-            }
-
-            .try-again-btn,
-            .back-button {
-                display: block;
-                width: 100%;
-                margin: 12px 0;
-                text-align: center;
-            }
-        }
-
+        .interview-layout { max-width: 47rem; }
+        .interview-toolbar { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+        .question-meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); }
+        progress { width: 100%; height: .4rem; display: block; margin: .55rem 0 1.5rem; accent-color: #eee; }
+        .interview-panel { margin-bottom: 1rem; }
+        .interview-panel textarea { min-height: 10rem; }
+        .answer-nav { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+        .answer-nav #nextBtn { margin-left: auto; }
+        #voiceStatus:empty { display: none; }
+        #voiceStatus { margin: .75rem 0 0; }
+        #submitForm { display: flex; justify-content: flex-end; }
+        .review-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+        .review-score { font-size: 1.35rem; font-weight: 750; white-space: nowrap; }
+        .review-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem 1rem; }
+        .review-breakdown dd { margin: .2rem 0 0; }
     </style>
 </head>
-
 <body>
-
-<div class="result-container">
-
-    <!-- PAGE HEADING -->
-
-    <h1>🎯 CareerForge Mock Interview Results</h1>
-
-
-    <!-- OVERALL SCORE -->
-
-    <div class="score-card">
-
-        <h2>Overall Interview Score</h2>
-
-        <div class="score">
-            {{ overall_score }}%
-        </div>
-
-
-        <!-- EVALUATION BREAKDOWN -->
-
-        <div class="breakdown">
-
-            <h3>📊 Evaluation Breakdown</h3>
-
-            {% for result in results %}
-
-            <div class="evaluation-details">
-
-                <p>
-                    <strong>Question:</strong>
-                    {{ result.question }}
-                </p>
-
-                <p>
-                    <strong>Relevance:</strong>
-                    {{ result.breakdown.relevance }}%
-                </p>
-
-                <p>
-                    <strong>Concept Coverage:</strong>
-                    {{ result.breakdown.concept_coverage }}%
-                </p>
-
-                <p>
-                    <strong>Explanation Quality:</strong>
-                    {{ result.breakdown.explanation }}%
-                </p>
-
-                <p>
-                    <strong>Examples:</strong>
-                    {{ result.breakdown.examples }}%
-                </p>
-
-            </div>
-
-            {% endfor %}
-
-        </div>
-
-        <p>
-            You completed {{ total_questions }} interview questions.
-        </p>
-
-        <p>
-            This is an automated practice score, not a professional
-            assessment of interview readiness.
-        </p>
-
-    </div>
-
-
-    <!-- QUESTION-WISE PERFORMANCE -->
-
-    <h2>📊 Question-wise Performance</h2>
-
-    {% for item in results %}
-
-    <div class="answer-card">
-
-        <span class="category">
-            {{ item.category }} Round
-        </span>
-
-        <h3>
-            Question {{ loop.index }}:
-            {{ item.question }}
-        </h3>
-
-
-        <!-- CANDIDATE ANSWER -->
-
-        <p><strong>Your Answer:</strong></p>
-
-        <p>
-            {{ item.answer if item.answer else "No answer provided." }}
-        </p>
-
-
-        <!-- SCORE -->
-
-        <h3>
-            Score: {{ item.score }}%
-        </h3>
-
-
-        <!-- EVALUATION FEEDBACK -->
-
-        <p><strong>Evaluation Feedback:</strong></p>
-
-        <ul>
-            {% for feedback_item in item.feedback %}
-                <li>{{ feedback_item }}</li>
-            {% endfor %}
-        </ul>
-
-
-        <!-- GRAMMAR FEEDBACK -->
-
-        <div class="grammar-feedback">
-
-            <h4>✍️ Grammar & Writing Feedback</h4>
-
-            <ul>
-                {% for grammar_item in item.grammar_feedback %}
-                    <li>{{ grammar_item }}</li>
-                {% else %}
-                    <li>No grammar feedback available.</li>
-                {% endfor %}
-            </ul>
-
-        </div>
-
-
-        <!-- SUGGESTED ANSWER -->
-
-        <div class="suggested-answer">
-
-            <h4>💡 Suggested Answer</h4>
-
-            {% if item.suggested_answer %}
-
-                <p>{{ item.suggested_answer }}</p>
-
-            {% else %}
-
-                <p>
-                    Suggested answer is not available
-                    for this question yet.
-                </p>
-
-            {% endif %}
-
-        </div>
-
-    </div>
-
-    {% endfor %}
-
-
-    <!-- RESULT PAGE BUTTONS -->
-
-    <div class="result-actions">
-
-        <form action="{{ url_for('start_interview') }}"
-              method="POST"
-              style="display:inline-block;">
-
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token() }}">
-
-            <input type="hidden"
-                   name="resume_text"
-                   value="{{ resume_text }}">
-
-            <input type="hidden"
-                   name="job_description"
-                   value="{{ job_desc }}">
-
-            <button type="submit" class="try-again-btn">
-                🔄 Try Again
-            </button>
-
+<header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="brand" href="{{ url_for('index') }}">CareerForge</a>
+        <a href="{{ url_for('index') }}">Resume analyzer</a>
+        <a href="{{ url_for('career.home') }}">Workspace</a>
+    </nav>
+</header>
+<main class="interview-layout">
+    <h1>Interview feedback</h1>
+    <section class="panel interview-panel" aria-label="Interview summary">
+        {% set answered = results | selectattr('answer') | list | length %}
+        <h2>{{ overall_score }} / 100</h2>
+        <p class="muted">{{ answered }} of {{ total_questions }} questions answered. Score calculated using practice scoring rules.</p>
+        <form method="post" action="{{ url_for('start_interview') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="resume_text" value="{{ resume_text }}">
+            <input type="hidden" name="job_description" value="{{ job_desc }}">
+            <button type="submit">Start another interview</button>
         </form>
+    </section>
 
-
-        <a href="{{ url_for('index') }}"
-           class="back-button">
-
-            📄 Analyze Another Resume
-
-        </a>
-
-    </div>
-
-</div>
-
-
-<!-- FOOTER -->
-
-<footer class="result-footer">
-
-    <p>CareerForge | Build Your Career. Prove Your Potential.</p>
-
-    <p>© 2026 CareerForge. All rights reserved.</p>
-
-</footer>
-
+    <h2>Answers and feedback</h2>
+    {% for item in results %}
+        <article>
+            <div class="review-heading">
+                <p class="muted">Question {{ loop.index }} · {{ item.category }}</p>
+                <strong class="review-score">{{ item.score }} / 100</strong>
+            </div>
+            <h3>{{ item.question }}</h3>
+            <p>{{ item.answer or 'Skipped' }}</p>
+            {% if item.feedback is string %}
+                <p>{{ item.feedback }}</p>
+            {% elif item.feedback %}
+                <ul>{% for note in item.feedback %}<li>{{ note }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if item.breakdown or item.grammar_feedback or item.suggested_answer %}
+                <details>
+                    <summary>Review scoring and suggestions</summary>
+                    {% if item.breakdown %}
+                        <dl class="review-breakdown">
+                            <div><dt>Relevance</dt><dd>{{ item.breakdown.relevance }}%</dd></div>
+                            <div><dt>Concepts</dt><dd>{{ item.breakdown.concept_coverage }}%</dd></div>
+                            <div><dt>Explanation</dt><dd>{{ item.breakdown.explanation }}%</dd></div>
+                            <div><dt>Examples</dt><dd>{{ item.breakdown.examples }}%</dd></div>
+                        </dl>
+                    {% endif %}
+                    {% if item.grammar_feedback %}
+                        <h3>Writing feedback</h3>
+                        <ul>{% for note in item.grammar_feedback %}<li>{{ note }}</li>{% endfor %}</ul>
+                    {% endif %}
+                    {% if item.suggested_answer %}
+                        <h3>Suggested answer</h3>
+                        <p>{{ item.suggested_answer }}</p>
+                    {% endif %}
+                </details>
+            {% endif %}
+        </article>
+    {% endfor %}
+</main>
 </body>
 </html>
