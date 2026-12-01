@@ -81,7 +81,7 @@ def generate_report(data, output_path):
     story.append(table)
 
 
-    # ATS Compatibility Analysis
+    # ATS Readiness Checks
 
     story.append(Paragraph(
         "ATS Compatibility Analysis",
@@ -89,12 +89,12 @@ def generate_report(data, output_path):
     ))
 
     story.append(Paragraph(
-        f"<b>ATS Compatibility Score: {data['ats_score']}%</b>",
+        f"<b>{data['ats_passed']} of {len(data['ats_checks'])} checks passed</b>",
         styles["Heading2"]
     ))
 
     ats_data = [
-        ["ATS Screening Check", "Result"]
+        ["Text Check", "Result"]
     ]
 
     for check, passed in data["ats_checks"].items():
@@ -113,13 +113,15 @@ def generate_report(data, output_path):
         ("PADDING", (0, 0), (-1, -1), 8)
     ]))
 
+    story.append(Paragraph(
+        "These checks use extracted text. ATS products may parse the original document differently.",
+        styles["BodyText"]
+    ))
     story.append(ats_table)
     story.append(Spacer(1, 10))
 
-    story.append(Paragraph(
-        "ATS Improvement Recommendations",
-        heading_style
-    ))
+    if data["ats_recommendations"]:
+        story.append(Paragraph("ATS Improvement Recommendations", heading_style))
 
     for recommendation in data["ats_recommendations"]:
         story.append(Paragraph(
@@ -135,18 +137,17 @@ def generate_report(data, output_path):
         heading_style
     ))
 
-    story.append(Paragraph(
-        f"Keyword Match Percentage: "
-        f"{data['keyword_match_percentage']}%",
-        styles["BodyText"]
-    ))
+    keyword_coverage = data["keyword_match_percentage"]
+    coverage_text = (
+        f"{keyword_coverage}% of detected job skills matched."
+        if keyword_coverage is not None
+        else "No recognized skills were detected in the job description."
+    )
+    story.append(Paragraph(coverage_text, styles["BodyText"]))
 
     story.append(Spacer(1, 10))
 
 
-    story.append(Paragraph("Skills Analysis", heading_style))
-
-   
     # Skills Analysis
 
     story.append(Paragraph(

@@ -42,7 +42,7 @@
         <div>
             <span class="muted">Overall resume match</span>
             <strong class="report-score">{{ match_score }}%</strong>
-            <span class="muted">Estimated match with the job description</span>
+            <span class="muted">Weighted estimate for this job description</span>
         </div>
         <div class="report-actions">
             <form method="POST"
@@ -86,7 +86,7 @@
                     <strong>{{ skill_score }}%</strong>
                 </div>
 
-                <progress value="{{ skill_score }}" max="100"></progress>
+                <progress aria-label="Skill match" value="{{ skill_score }}" max="100"></progress>
 
             </div>
 
@@ -100,7 +100,7 @@
                     <strong>{{ semantic_score }}%</strong>
                 </div>
 
-                <progress value="{{ semantic_score }}" max="100"></progress>
+                <progress aria-label="Semantic similarity" value="{{ semantic_score }}" max="100"></progress>
 
             </div>
 
@@ -114,7 +114,7 @@
                     <strong>{{ education_score }}%</strong>
                 </div>
 
-                <progress value="{{ education_score }}" max="100"></progress>
+                <progress aria-label="Education match" value="{{ education_score }}" max="100"></progress>
 
             </div>
 
@@ -128,7 +128,7 @@
                     <strong>{{ project_score }}%</strong>
                 </div>
 
-                <progress value="{{ project_score }}" max="100"></progress>
+                <progress aria-label="Project relevance" value="{{ project_score }}" max="100"></progress>
 
             </div>
 
@@ -142,7 +142,7 @@
                     <strong>{{ experience_score }}%</strong>
                 </div>
 
-                <progress value="{{ experience_score }}" max="100"></progress>
+                <progress aria-label="Experience match" value="{{ experience_score }}" max="100"></progress>
 
             </div>
 
@@ -161,27 +161,10 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                ATS checks
+                ATS readiness checks
             </h2>
 
-            <p>
-                A basic rule-based estimate of how well your resume
-                meets common ATS checks.
-            </p>
-
-            <div class="overall-score">
-
-                <div class="score-number">
-                    {{ ats_score }}%
-                </div>
-
-                <p>ATS Compatibility Score</p>
-
-            </div>
-
-            <progress value="{{ ats_score }}" max="100"></progress>
-
-            <h3>ATS Screening Results</h3>
+            <p><strong>{{ ats_passed }} of {{ ats_checks | length }} checks passed.</strong> These checks use extracted text. ATS products may parse the original document differently.</p>
 
             {% for check, passed in ats_checks.items() %}
 
@@ -192,7 +175,7 @@
                     {% if passed %}
                         <span class="passed">Passed</span>
                     {% else %}
-                        <span class="failed">Needs Improvement</span>
+                        <span class="failed">Review</span>
                     {% endif %}
 
                 </div>
@@ -200,31 +183,25 @@
             {% endfor %}
 
 
-            <!-- KEYWORD MATCH -->
+            {% if ats_recommendations %}
+                <h3>What to review</h3>
+                <ul>
+                    {% for recommendation in ats_recommendations %}
+                        <li>{{ recommendation }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
 
-            <div class="inner-card">
-
-                <div class="score-label">
-                    <strong>Job Description Keyword Match</strong>
-
-                    <strong>{{ keyword_match_percentage }}%</strong>
-                </div>
-
-                <progress
-                    value="{{ keyword_match_percentage }}"
-                    max="100">
-                </progress>
-
-                <p>
-                    {{ matched_skills|length }} out of
-                    {{ matched_skills|length + missing_skills|length }}
-                    identified job-description skills matched.
-                </p>
-
-            </div>
+        <section class="section-card">
+            <h2>Job skill coverage</h2>
+            {% if keyword_match_percentage is not none %}
+                <p>{{ matched_skills | length }} of {{ (matched_skills | length) + (missing_skills | length) }} detected job skills matched ({{ keyword_match_percentage }}%).</p>
+            {% else %}
+                <p>No recognized skills were detected in the job description. Skill coverage is unavailable.</p>
+            {% endif %}
 
 
-            <!-- MATCHED AND MISSING KEYWORDS -->
 
             <div class="two-column">
 
@@ -271,21 +248,6 @@
 
             </div>
 
-
-            <h3>ATS Improvement Recommendations</h3>
-
-            <ul>
-                {% for recommendation in ats_recommendations %}
-                    <li>{{ recommendation }}</li>
-                {% endfor %}
-            </ul>
-
-            <p>
-                <small>
-                    This is an estimated screening score, not a guarantee
-                    of compatibility with every Applicant Tracking System.
-                </small>
-            </p>
 
         </section>
 
@@ -366,7 +328,7 @@
                         </div>
 
                         <progress
-                            value="{{ project.relevance_score }}"
+                            aria-label="Project relevance" value="{{ project.relevance_score }}"
                             max="100">
                         </progress>
 
@@ -419,44 +381,6 @@
         </section>
 
 
-        <!-- MATCHED SKILLS -->
-
-        {% if matched_skills %}
-
-            <section class="section-card">
-
-                <h2 class="section-title">
-                    Skills Present in Resume
-                </h2>
-
-                <p>
-                    {{ matched_skills | join(', ') }}
-                </p>
-
-            </section>
-
-        {% endif %}
-
-
-        <!-- MISSING SKILLS -->
-
-        {% if missing_skills %}
-
-            <section class="section-card">
-
-                <h2 class="section-title">
-                    Missing Skills
-                </h2>
-
-                <p>
-                    {{ missing_skills | join(', ') }}
-                </p>
-
-            </section>
-
-        {% endif %}
-
-
         <!-- SKILL GAP RECOMMENDATIONS -->
 
         <section class="section-card">
@@ -499,7 +423,7 @@
 
             {% else %}
 
-                <p>No skill gaps identified for this job description.</p>
+                <p>No skill gap recommendations are available for this job description.</p>
 
             {% endif %}
 
@@ -548,7 +472,7 @@
                     </div>
 
                     <progress
-                        value="{{ resume_scorecard[key] }}"
+                        aria-label="{{ label }}" value="{{ resume_scorecard[key] }}"
                         max="{% if key == 'sections' %}40{% elif key == 'achievements' %}20{% elif key == 'action_verbs' %}15{% elif key == 'projects' %}15{% else %}10{% endif %}">
                     </progress>
 

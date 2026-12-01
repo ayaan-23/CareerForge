@@ -532,88 +532,45 @@ def analyze():
             "total": resume_improvement_score
         }
 
-        # ATS Compatibility Checker
-        # Rule-based estimate, not a guarantee of ATS parsing
-
-        ats_checks = {
-            "Contact details": bool(
-                re.search(
-                    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-                    resume_text
-                )
-            ) and bool(
-                re.search(
-                    r"(?:\+?\d[\d\s().-]{7,}\d)",
-                    resume_text
-                )
-            ),
-
-            "Standard section headings": sum(
-                1 for heading in [
-                    "education", "skills", "projects", "experience"
-                ]
-                if re.search(
-                    r"\b" + re.escape(heading) + r"\b",
-                    resume_lower
-                )
-            ) >= 3,
-
-            "Readable text extraction": len(resume_text.split()) >= 100,
-
-            "Job keyword coverage": bool(jd_skills) and (
-                len(matched_skills) / max(len(jd_skills), 1)
-            ) >= 0.5,
-
-            "Supported document format": (
-                os.path.splitext(filename)[1].lower()
-                in {".pdf", ".docx"}
-            )
-        }
-
-        ats_score = round(
-            sum(ats_checks.values()) / len(ats_checks) * 100,
-            2
+        # Report observable text checks independently of job skill coverage.
+        email_found = bool(re.search(
+            r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", resume_text
+        ))
+        phone_found = any(
+            10 <= len(re.sub(r"\D", "", candidate)) <= 15
+            for candidate in re.findall(r"(?<!\w)\+?\d[\d \t().-]{8,}\d(?!\w)", resume_text)
         )
-
-        # ATS Keyword Match Percentage
+        headings = {
+            line.strip().rstrip(":").strip().casefold()
+            for line in resume_text.splitlines()
+        }
+        standard_sections = (
+            {"education", "academic qualifications", "academic background"},
+            {"skills", "technical skills", "core skills"},
+            {"projects", "academic projects", "personal projects"},
+            {"experience", "work experience", "professional experience", "internships"},
+        )
+        ats_checks = {
+            "Email address detected": email_found,
+            "Phone number detected": phone_found,
+            "At least three standard section headings detected": sum(
+                bool(headings & aliases) for aliases in standard_sections
+            ) >= 3,
+        }
+        ats_passed = sum(ats_checks.values())
 
         total_jd_keywords = len(matched_skills) + len(missing_skills)
-
         keyword_match_percentage = (
-            round(
-                (len(matched_skills) / total_jd_keywords) * 100,
-                2
-            )
-            if total_jd_keywords > 0
-            else 0
+            round(len(matched_skills) / total_jd_keywords * 100, 2)
+            if total_jd_keywords else None
         )
 
         ats_recommendations = []
-
-        if not ats_checks["Contact details"]:
+        if not email_found or not phone_found:
+            ats_recommendations.append("Include a clearly written email address and phone number.")
+        if not ats_checks["At least three standard section headings detected"]:
             ats_recommendations.append(
-                "Include a clearly written email address and phone number in your resume."
-            )
-
-        if not ats_checks["Standard section headings"]:
-            ats_recommendations.append(
-                "Use standard headings such as Education, Skills, Projects and Experience."
-            )
-
-        if not ats_checks["Readable text extraction"]:
-            ats_recommendations.append(
-                "Use selectable text and avoid image-only resume pages."
-            )
-
-        if not ats_checks["Job keyword coverage"]:
-            ats_recommendations.append(
-                "Where accurate, include relevant skills and terms from the job description."
-            )
-
-        if not ats_recommendations:
-            ats_recommendations.append(
-                "Your resume passed all checks in this basic ATS screening. "
-                "Review formatting in the target application as well."
+                "Put clear labels such as Education, Technical Skills and Projects on their own lines."
             )
 
         # Generate downloadable PDF report
@@ -625,7 +582,7 @@ def analyze():
             "education_score": education_score,
             "project_score": project_score,
             "resume_scorecard": resume_scorecard,
-            "ats_score": ats_score,
+            "ats_passed": ats_passed,
             "ats_checks": ats_checks,
             "ats_recommendations": ats_recommendations,
             "experience_score": experience_score,
@@ -688,7 +645,7 @@ def analyze():
             job_desc=job_desc,
             resume_sections=resume_sections,
             resume_scorecard=resume_scorecard,
-            ats_score=ats_score,
+            ats_passed=ats_passed,
             keyword_match_percentage=keyword_match_percentage,
             ats_checks=ats_checks,
             ats_recommendations=ats_recommendations,
