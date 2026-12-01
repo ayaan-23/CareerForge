@@ -1,465 +1,69 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CareerForge | Mock Interview</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Practice interview | CareerForge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
     <style>
-        /* =====================================
-           CAREERFORGE - MIDNIGHT BLACK & WHITE
-           ===================================== */
-
-        :root {
-            --bg: #111111;
-            --card: #202020;
-            --card-alt: #292929;
-            --accent: #ffffff;
-            --accent-muted: #eeeeee;
-            --text: #F5F5F5;
-            --muted: #B9B9B9;
-            --border: #414141;
-            --green: #dddddd;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            width: 100%;
-            min-height: 100%;
-            margin: 0;
-            overflow-x: hidden;
-        }
-
-        body {
-            background: var(--bg) !important;
-            color: var(--text) !important;
-            font-family: Arial, sans-serif;
-            padding: 20px;
-        }
-
-        /* Main container */
-
-        .interview-container {
-            width: 100%;
-            max-width: 950px;
-            margin: 30px auto;
-            padding: 30px;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            box-shadow: 0 12px 35px rgba(0,0,0,.30);
-        }
-
-        /* Header */
-
-        .interview-header {
-            text-align: center;
-            margin-bottom: 35px;
-        }
-
-        .interview-header h1 {
-            color: var(--accent-muted);
-            font-size: 32px;
-            font-weight: 800;
-        }
-
-        .interview-header p {
-            color: var(--muted);
-            line-height: 1.7;
-        }
-
-        /* Progress */
-
-        .interview-progress {
-            margin: 25px 0 12px;
-            font-weight: bold;
-            color: var(--accent-muted);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 12px;
-            background: #383838;
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        #progress {
-            height: 100%;
-            width: 5%;
-            background: linear-gradient(
-                90deg,
-                var(--accent),
-                var(--accent-muted)
-            );
-            border-radius: 20px;
-            transition: width .3s ease;
-        }
-
-        /* Question card */
-
-        .question-card {
-            background: var(--card-alt);
-            padding: 30px;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            margin-top: 25px;
-        }
-
-        .category {
-            display: inline-block;
-            background: #303030;
-            color: var(--accent-muted);
-            border: 1px solid #686868;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        #question {
-            margin: 25px 0;
-            line-height: 1.6;
-            color: var(--accent-muted);
-            font-size: 23px;
-        }
-
-        /* Answer box */
-
-        #answer {
-            width: 100%;
-            min-height: 170px;
-            box-sizing: border-box;
-            padding: 16px;
-            background: #171717;
-            color: var(--text);
-            border: 1px solid #555555;
-            border-radius: 9px;
-            font-size: 16px;
-            line-height: 1.7;
-            resize: vertical;
-            font-family: Arial, sans-serif;
-        }
-
-        #answer:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 2px rgba(255,255,255,.15);
-        }
-
-        #answer::placeholder {
-            color: #888888;
-        }
-
-        /* Voice controls and navigation */
-
-        .voice-controls,
-        .interview-buttons {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 22px;
-        }
-
-        .voice-controls button,
-        .interview-buttons button,
-        #finishBtn {
-            padding: 13px 20px;
-            border: none;
-            border-radius: 8px;
-            background: var(--accent);
-            color: #111111;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            transition: .25s ease;
-        }
-
-        .voice-controls button:hover,
-        .interview-buttons button:hover,
-        #finishBtn:hover {
-            background: var(--accent-muted);
-            transform: translateY(-2px);
-        }
-
-        button:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Voice status */
-
-        #voiceStatus {
-            color: var(--accent-muted);
-            margin-top: 15px;
-            font-size: 14px;
-            min-height: 20px;
-        }
-
-        /* Finish button */
-
-        #finishBtn {
-            background: var(--green);
-            color: #111111;
-            margin-top: 22px;
-            padding: 15px 30px;
-        }
-
-        #finishBtn:hover {
-            background: #eeeeee;
-        }
-
-        /* Form */
-
-        #submitForm {
-            margin-top: 15px;
-            text-align: center;
-        }
-
-        /* Footer */
-
-        .interview-footer {
-            text-align: center;
-            color: #777777;
-            margin-top: 30px;
-            font-size: 13px;
-        }
-
-        .interview-footer a {
-            color: var(--accent-muted);
-            text-decoration: none;
-        }
-
-        .interview-footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Responsive */
-
-        @media (max-width: 600px) {
-
-            body {
-                padding: 10px;
-            }
-
-            .interview-container {
-                padding: 18px;
-                margin: 15px auto;
-            }
-
-            .interview-header h1 {
-                font-size: 25px;
-            }
-
-            .question-card {
-                padding: 18px;
-            }
-
-            #question {
-                font-size: 19px;
-            }
-
-            .voice-controls,
-            .interview-buttons {
-                flex-direction: column;
-            }
-
-            .voice-controls button,
-            .interview-buttons button {
-                width: 100%;
-            }
-
-            #finishBtn {
-                width: 100%;
-            }
-        }
+        .interview-layout { max-width: 47rem; }
+        .interview-toolbar { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+        .question-meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); }
+        progress { width: 100%; height: .4rem; display: block; margin: .55rem 0 1.5rem; accent-color: #eee; }
+        .interview-panel { margin-bottom: 1rem; }
+        .interview-panel textarea { min-height: 10rem; }
+        .answer-nav { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+        .answer-nav #nextBtn { margin-left: auto; }
+        #voiceStatus:empty { display: none; }
+        #voiceStatus { margin: .75rem 0 0; }
+        #submitForm { display: flex; justify-content: flex-end; }
+        .review-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+        .review-score { font-size: 1.35rem; font-weight: 750; white-space: nowrap; }
+        .review-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem 1rem; }
+        .review-breakdown dd { margin: .2rem 0 0; }
     </style>
 </head>
-
 <body>
-
-<div class="interview-container">
-
-    <!-- HEADER -->
-
-    <div class="interview-header">
-
-        <h1>🎯 CareerForge Mock Interview</h1>
-
-        <p>
-            Practice interview questions based on the company's
-            job requirements and your resume.
-        </p>
-
+<header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="brand" href="{{ url_for('index') }}">CareerForge</a>
+        <a href="{{ url_for('index') }}">Resume analyzer</a>
+        <a href="{{ url_for('career.home') }}">Workspace</a>
+    </nav>
+</header>
+<main class="interview-layout">
+    <h1>Practice interview</h1>
+    <div class="question-meta">
+        <span>Question <span id="current">1</span> of <span id="total">{{ total_questions }}</span></span>
+        <span id="category"></span>
     </div>
+    <progress id="progress" value="1" max="{{ total_questions }}" aria-label="Interview progress"></progress>
 
-
-    <!-- PROGRESS -->
-
-    <div class="interview-progress">
-
-        <span>
-            Question <span id="current">1</span>
-        </span>
-
-        <span>
-            of <span id="total">{{ total_questions }}</span>
-        </span>
-
-    </div>
-
-    <div class="progress-bar">
-        <div id="progress"></div>
-    </div>
-
-
-    <!-- QUESTION CARD -->
-
-    <div class="question-card">
-
-        <span id="category" class="category"></span>
-
-        <h2 id="question"></h2>
-
-        <textarea
-            id="answer"
-            placeholder="Type your answer here..."
-            rows="7"></textarea>
-
-
-        <!-- VOICE CONTROLS -->
-
-        <div class="voice-controls">
-
-            <button
-                type="button"
-                id="speakBtn"
-                onclick="speakQuestion()">
-
-                🔊 Listen to Question
-
-            </button>
-
-            <button
-                type="button"
-                id="voiceBtn"
-                onclick="startVoiceAnswer()">
-
-                🎤 Answer by Voice
-
-            </button>
-
+    <section class="panel interview-panel" aria-labelledby="question">
+        <h2 id="question" aria-live="polite"></h2>
+        <label for="answer">Your answer
+            <textarea id="answer" rows="7" placeholder="Type your answer"></textarea>
+        </label>
+        <div class="interview-toolbar">
+            <button class="secondary" type="button" id="speakBtn" onclick="speakQuestion()">Listen to question</button>
+            <button class="secondary" type="button" id="voiceBtn" onclick="startVoiceAnswer()">Answer by voice</button>
         </div>
-
-        <p id="voiceStatus"></p>
-
-
-        <!-- NAVIGATION BUTTONS -->
-
-        <div class="interview-buttons">
-
-            <button
-                type="button"
-                id="previousBtn"
-                onclick="previousQuestion()">
-
-                ← Previous
-
-            </button>
-
-            <button
-                type="button"
-                id="nextBtn"
-                onclick="nextQuestion()">
-
-                Next Question →
-
-            </button>
-
-            <button
-                type="button"
-                id="skipBtn"
-                onclick="skipQuestion()">
-
-                Skip Question →
-
-            </button>
-
+        <p id="voiceStatus" class="muted" aria-live="polite"></p>
+        <div class="interview-toolbar answer-nav">
+            <button class="secondary" type="button" id="previousBtn" onclick="previousQuestion()">Previous</button>
+            <button class="secondary" type="button" id="skipBtn" onclick="skipQuestion()">Skip question</button>
+            <button type="button" id="nextBtn" onclick="nextQuestion()">Next question</button>
         </div>
-
-    </div>
-
-
-    <!-- SUBMIT FORM -->
-
-    <form
-        id="submitForm"
-        method="POST"
-        action="{{ url_for('evaluate_interview') }}">
-
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="{{ csrf_token() }}">
-
-        <input
-            type="hidden"
-            name="answers"
-            id="answersInput">
-
-        <input
-            type="hidden"
-            name="resume_text"
-            value="{{ resume_text }}">
-
-        <input
-            type="hidden"
-            name="job_description"
-            value="{{ job_desc }}">
-
-        <input
-            type="hidden"
-            name="questions"
-            id="questionsInput">
-
-        <button
-            type="submit"
-            id="finishBtn"
-            style="display:none;">
-
-            Finish Interview
-
-        </button>
-
+    </section>
+    <form id="submitForm" method="post" action="{{ url_for('evaluate_interview') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="answers" id="answersInput">
+        <input type="hidden" name="resume_text" value="{{ resume_text }}">
+        <input type="hidden" name="job_description" value="{{ job_desc }}">
+        <input type="hidden" name="questions" id="questionsInput">
+        <button type="submit" id="finishBtn" style="display:none">Submit interview</button>
     </form>
-
-
-    <!-- FOOTER -->
-
-    <div class="interview-footer">
-
-        <p>CareerForge | Build Your Career. Prove Your Potential.</p>
-
-    </div>
-
-</div>
-
-
-<!-- INTERVIEW QUESTIONS -->
-
+</main>
 <script type="application/json" id="interview-data">
     {{ questions | tojson }}
 </script>
@@ -513,8 +117,7 @@ function displayQuestion() {
     document.getElementById("total").textContent =
         interviewQuestions.length;
 
-    progressElement.style.width =
-        ((currentIndex + 1) / interviewQuestions.length * 100) + "%";
+    progressElement.value = currentIndex + 1;
 
     answerElement.value = answers[currentIndex];
 
@@ -530,6 +133,9 @@ function displayQuestion() {
         currentIndex === interviewQuestions.length - 1
         ? "inline-block"
         : "none";
+
+    document.getElementById("skipBtn").hidden =
+        currentIndex === interviewQuestions.length - 1;
 
     document.getElementById("voiceStatus").textContent = "";
 
@@ -644,6 +250,7 @@ function startVoiceAnswer() {
         recognition.stop();
     }
 
+    const questionIndex = currentIndex;
     recognition = new SpeechRecognition();
 
     recognition.lang = "en-IN";
@@ -653,11 +260,13 @@ function startVoiceAnswer() {
     recognition.interimResults = false;
 
     document.getElementById("voiceStatus").textContent =
-        "🎤 Listening... Please speak.";
+        "Listening…";
 
     document.getElementById("voiceBtn").disabled = true;
 
     recognition.onresult = function(event) {
+
+        if (questionIndex !== currentIndex) return;
 
         const spokenText =
             event.results[0][0].transcript;
@@ -722,7 +331,9 @@ if (interviewQuestions.length > 0) {
     questionElement.textContent =
         "No interview questions were generated.";
 
-    document.getElementById("finishBtn").disabled = true;
+    for (const id of ["answer", "speakBtn", "voiceBtn", "previousBtn", "nextBtn", "skipBtn", "finishBtn"]) {
+        document.getElementById(id).disabled = true;
+    }
 
 }
 
