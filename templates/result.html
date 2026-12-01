@@ -1,420 +1,50 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CareerForge | Resume Analysis Results</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resume results | CareerForge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
     <style>
-        /* =====================================
-           CAREERFORGE BLACK & WHITE THEME
-           ===================================== */
-
-        :root {
-            --bg: #111111;
-            --card: #202020;
-            --card-alt: #292929;
-            --accent: #ffffff;
-            --accent-muted: #eeeeee;
-            --text: #F5F5F5;
-            --muted: #B9B9B9;
-            --border: #414141;
-            --green: #dddddd;
-            --red: #eeeeee;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 30px 16px;
-            background: var(--bg) !important;
-            color: var(--text) !important;
-            font-family: Arial, sans-serif;
-            overflow-x: hidden;
-        }
-
-        .main-container {
-            width: 100%;
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        .main-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 30px;
-            box-shadow: 0 12px 35px rgba(0,0,0,.3);
-        }
-
-        h1, h2, h3, h4 {
-            color: var(--accent-muted);
-        }
-
-        p, li, span {
-            color: var(--muted);
-        }
-
-        strong {
-            color: var(--accent-muted);
-        }
-
-        .page-title {
-            text-align: center;
-            font-size: 34px;
-            font-weight: 800;
-            margin-bottom: 30px;
-            color: var(--accent-muted);
-        }
-
-        .section-card {
-            background: var(--card-alt);
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 22px;
-            margin-bottom: 25px;
-        }
-
-        .section-title {
-            font-size: 22px;
-            font-weight: bold;
-            margin-top: 0;
-            margin-bottom: 18px;
-        }
-
-        .muted-text {
-            color: var(--muted);
-        }
-
-        /* Overall score */
-
-        .overall-score {
-            text-align: center;
-            padding: 30px 15px;
-            margin-bottom: 25px;
-        }
-
-        .score-number {
-            font-size: 58px;
-            font-weight: 800;
-            color: var(--accent);
-            margin: 10px 0;
-        }
-
-        /* Interview section */
-
-        .interview-box {
-            text-align: center;
-            background: #292929;
-            border: 1px solid #686868;
-            border-radius: 14px;
-            padding: 25px;
-            margin-bottom: 30px;
-        }
-
-        .interview-box p {
-            line-height: 1.7;
-        }
-
-        /* Progress bars */
-
-        progress {
-            width: 100%;
-            height: 13px;
-            border: none;
-            border-radius: 20px;
-            overflow: hidden;
-            appearance: none;
-            -webkit-appearance: none;
-            background: #383838;
-        }
-
-        progress::-webkit-progress-bar {
-            background: #383838;
-            border-radius: 20px;
-        }
-
-        progress::-webkit-progress-value {
-            background: linear-gradient(
-                90deg,
-                var(--accent),
-                var(--accent-muted)
-            );
-            border-radius: 20px;
-        }
-
-        progress::-moz-progress-bar {
-            background: linear-gradient(
-                90deg,
-                var(--accent),
-                var(--accent-muted)
-            );
-            border-radius: 20px;
-        }
-
-        /* Score rows */
-
-        .score-row {
-            margin-bottom: 22px;
-        }
-
-        .score-label {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 8px;
-        }
-
-        .score-label strong {
-            color: var(--accent-muted);
-        }
-
-        /* Screening rows */
-
-        .screening-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 13px;
-            margin-bottom: 10px;
-            background: #1b1b1b;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-
-        .passed {
-            color: var(--green);
-            font-weight: bold;
-        }
-
-        .failed {
-            color: var(--red);
-            font-weight: bold;
-        }
-
-        /* Keyword and skill cards */
-
-        .two-column {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        .inner-card {
-            background: #1b1b1b;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 18px;
-        }
-
-        .tag-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .skill-tag {
-            display: inline-block;
-            padding: 6px 12px;
-            margin: 3px;
-            border-radius: 20px;
-            background: #303030;
-            border: 1px solid #686868;
-            color: var(--accent-muted);
-            font-size: 13px;
-        }
-
-        /* Project cards */
-
-        .project-card {
-            background: #1b1b1b;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .project-card h3 {
-            font-size: 20px;
-            margin-top: 0;
-        }
-
-        .project-card h4 {
-            color: var(--accent);
-        }
-
-        .score-details {
-            background: #292929;
-            padding: 12px;
-            border-radius: 8px;
-            margin: 15px 0;
-        }
-
-        .score-details p {
-            margin: 8px 0;
-        }
-
-        /* Recommendations */
-
-        .recommendation-card {
-            background: #292929;
-            border-left: 4px solid var(--accent);
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .priority {
-            display: inline-block;
-            padding: 4px 9px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            background: #303030;
-            color: var(--accent-muted);
-            border: 1px solid #686868;
-        }
-
-        /* Buttons */
-
-        .accent-button {
-            display: inline-block;
-            background: var(--accent);
-            color: #111111 !important;
-            padding: 13px 25px;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 15px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: .25s ease;
-        }
-
-        .accent-button:hover {
-            background: var(--accent-muted);
-            transform: translateY(-2px);
-        }
-
-        .button-area {
-            text-align: center;
-            margin: 30px 0;
-        }
-
-        hr {
-            border: none;
-            border-top: 1px solid var(--border);
-            margin: 28px 0;
-        }
-
-        /* Footer */
-
-        .footer {
-            text-align: center;
-            color: #777;
-            margin-top: 30px;
-            padding: 20px;
-        }
-
-        /* Responsive */
-
-        @media (max-width: 700px) {
-            body {
-                padding: 12px;
-            }
-
-            .main-card {
-                padding: 17px;
-            }
-
-            .page-title {
-                font-size: 26px;
-            }
-
-            .score-number {
-                font-size: 45px;
-            }
-
-            .two-column {
-                grid-template-columns: 1fr;
-            }
-
-            .section-card {
-                padding: 16px;
-            }
-
-            .screening-row {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .accent-button {
-                width: 100%;
-                text-align: center;
-            }
-        }
-
-/* Final CareerForge project styling fix */
-
-.project-card h3,
-.project-card h4 {
-    color: #eeeeee !important;
-}
-
-.project-card {
-    background: #1B1B1B !important;
-    border: 1px solid #414141 !important;
-}
-
-.project-card p,
-.project-card span {
-    color: #B9B9B9;
-}
-
-.project-card strong {
-    color: #ffffff !important;
-}
-
+        .report { max-width: 64rem; }
+        .report-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; align-items: end; margin-bottom: 1rem; }
+        .report-score { display: block; font-size: clamp(2.25rem, 6vw, 3.75rem); font-weight: 750; letter-spacing: -.055em; line-height: 1.15; }
+        .report-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+        .section-card { border-bottom: 1px solid var(--line); padding: 1.6rem 0; }
+        .section-card h3 { margin-top: 1.25rem; }
+        .screening-row, .score-label { display: flex; justify-content: space-between; gap: 1rem; }
+        .screening-row { border-bottom: 1px solid var(--line); padding: .55rem 0; }
+        .screening-row span:last-child { text-align: right; color: var(--muted); }
+        .score-row { margin-bottom: .85rem; }
+        progress { display: block; width: 100%; height: .45rem; margin: .4rem 0 .75rem; border: 0; border-radius: 1rem; overflow: hidden; background: #333; accent-color: #ddd; }
+        progress::-webkit-progress-bar { background: #333; }
+        progress::-webkit-progress-value { background: #ddd; }
+        progress::-moz-progress-bar { background: #ddd; }
+        .two-column { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.25rem; }
+        .project-card { border: 1px solid var(--line); padding: 1rem; margin-bottom: 1rem; border-radius: .4rem; overflow-wrap: anywhere; }
+        .inner-card { margin-top: 1rem; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .skill-tag, .priority { display: inline-block; border: 1px solid var(--line); border-radius: .25rem; padding: .15rem .45rem; font-size: .85rem; }
+        .overall-score .score-number { font-size: 1.55rem; font-weight: 700; }
     </style>
 </head>
-
 <body>
-
-<div class="main-container">
-
-    <div class="main-card">
-
-        <!-- PAGE HEADING -->
-
-        <h1 class="page-title">
-            🎯 CareerForge Resume Analysis
-        </h1>
-
-
-        <!-- MOCK INTERVIEW -->
-
-        <div class="interview-box">
-
-            <h2 class="section-title">
-                🎯 Prepare for Your Company Interview
-            </h2>
-
-            <p>
-                Practice 20 personalized interview questions based on
-                your resume and the company's job requirements.
-            </p>
-
+<header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="brand" href="{{ url_for('index') }}">CareerForge</a>
+        <a href="{{ url_for('index') }}">Analyze another resume</a>
+        <a href="{{ url_for('career.home') }}">Workspace</a>
+    </nav>
+</header>
+<main class="report">
+    <h1>Resume results</h1>
+    <section class="panel report-summary" aria-label="Resume match summary">
+        <div>
+            <span class="muted">Overall resume match</span>
+            <strong class="report-score">{{ match_score }}%</strong>
+            <span class="muted">Estimated match with the job description</span>
+        </div>
+        <div class="report-actions">
             <form method="POST"
                   action="{{ url_for('start_interview') }}">
 
@@ -430,208 +60,20 @@
                        name="job_description"
                        value="{{ job_desc }}">
 
-                <button type="submit" class="accent-button">
-                    🚀 Start Mock Interview
+                <button type="submit" class="button">
+                    Start practice interview
                 </button>
 
             </form>
-
+            <a class="button secondary" href="{{ url_for('download_report', filename=report_filename) }}">Download PDF report</a>
         </div>
-
-
-        <!-- OVERALL RESUME SCORE -->
-
-        <div class="overall-score">
-
-            <h2>Overall Resume Match</h2>
-
-            <div class="score-number">
-                {{ match_score }}%
-            </div>
-
-            <p>
-                Estimated compatibility with the job description
-            </p>
-
-        </div>
-
-
-        <!-- ATS COMPATIBILITY -->
-
-        <section class="section-card">
-
-            <h2 class="section-title">
-                📋 ATS Compatibility Checker
-            </h2>
-
-            <p>
-                A basic rule-based estimate of how well your resume
-                meets common ATS checks.
-            </p>
-
-            <div class="overall-score">
-
-                <div class="score-number">
-                    {{ ats_score }}%
-                </div>
-
-                <p>ATS Compatibility Score</p>
-
-            </div>
-
-            <progress value="{{ ats_score }}" max="100"></progress>
-
-            <h3>ATS Screening Results</h3>
-
-            {% for check, passed in ats_checks.items() %}
-
-                <div class="screening-row">
-
-                    <span>{{ check }}</span>
-
-                    {% if passed %}
-                        <span class="passed">✓ Passed</span>
-                    {% else %}
-                        <span class="failed">✗ Needs Improvement</span>
-                    {% endif %}
-
-                </div>
-
-            {% endfor %}
-
-
-            <!-- KEYWORD MATCH -->
-
-            <div class="inner-card">
-
-                <div class="score-label">
-                    <strong>Job Description Keyword Match</strong>
-
-                    <strong>{{ keyword_match_percentage }}%</strong>
-                </div>
-
-                <progress
-                    value="{{ keyword_match_percentage }}"
-                    max="100">
-                </progress>
-
-                <p>
-                    {{ matched_skills|length }} out of
-                    {{ matched_skills|length + missing_skills|length }}
-                    identified job-description skills matched.
-                </p>
-
-            </div>
-
-
-            <!-- MATCHED AND MISSING KEYWORDS -->
-
-            <div class="two-column">
-
-                <div class="inner-card">
-
-                    <h3>✓ Matched Keywords ({{ matched_skills|length }})</h3>
-
-                    {% if matched_skills %}
-
-                        <div class="tag-list">
-                            {% for skill in matched_skills %}
-                                <span class="skill-tag">{{ skill }}</span>
-                            {% endfor %}
-                        </div>
-
-                    {% else %}
-
-                        <p>No matching keywords found.</p>
-
-                    {% endif %}
-
-                </div>
-
-
-                <div class="inner-card">
-
-                    <h3>✗ Missing Keywords ({{ missing_skills|length }})</h3>
-
-                    {% if missing_skills %}
-
-                        <div class="tag-list">
-                            {% for skill in missing_skills %}
-                                <span class="skill-tag">{{ skill }}</span>
-                            {% endfor %}
-                        </div>
-
-                    {% else %}
-
-                        <p>No missing keywords identified.</p>
-
-                    {% endif %}
-
-                </div>
-
-            </div>
-
-
-            <h3>💡 ATS Improvement Recommendations</h3>
-
-            <ul>
-                {% for recommendation in ats_recommendations %}
-                    <li>{{ recommendation }}</li>
-                {% endfor %}
-            </ul>
-
-            <p>
-                <small>
-                    This is an estimated screening score, not a guarantee
-                    of compatibility with every Applicant Tracking System.
-                </small>
-            </p>
-
-        </section>
-
-
-        <!-- RESUME SECTION COMPLETENESS -->
-
-        <section class="section-card">
-
-            <h2 class="section-title">
-                📋 Resume Section Completeness
-            </h2>
-
-            <h3>
-                Completeness Score: {{ section_completeness }}%
-            </h3>
-
-            <p>
-                {{ completed_sections }} out of
-                {{ total_sections }} sections detected.
-            </p>
-
-            {% for section, completed in resume_sections.items() %}
-
-                <div class="screening-row">
-
-                    <span>{{ section }}</span>
-
-                    {% if completed %}
-                        <span class="passed">✓ Detected</span>
-                    {% else %}
-                        <span class="failed">✗ Missing</span>
-                    {% endif %}
-
-                </div>
-
-            {% endfor %}
-
-        </section>
-
-
+    </section>
         <!-- SCORE BREAKDOWN -->
 
         <section class="section-card">
 
             <h2 class="section-title">
-                📊 Score Breakdown
+                Score Breakdown
             </h2>
 
 
@@ -714,12 +156,182 @@
         </section>
 
 
+        <!-- ATS COMPATIBILITY -->
+
+        <section class="section-card">
+
+            <h2 class="section-title">
+                ATS checks
+            </h2>
+
+            <p>
+                A basic rule-based estimate of how well your resume
+                meets common ATS checks.
+            </p>
+
+            <div class="overall-score">
+
+                <div class="score-number">
+                    {{ ats_score }}%
+                </div>
+
+                <p>ATS Compatibility Score</p>
+
+            </div>
+
+            <progress value="{{ ats_score }}" max="100"></progress>
+
+            <h3>ATS Screening Results</h3>
+
+            {% for check, passed in ats_checks.items() %}
+
+                <div class="screening-row">
+
+                    <span>{{ check }}</span>
+
+                    {% if passed %}
+                        <span class="passed">Passed</span>
+                    {% else %}
+                        <span class="failed">Needs Improvement</span>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- KEYWORD MATCH -->
+
+            <div class="inner-card">
+
+                <div class="score-label">
+                    <strong>Job Description Keyword Match</strong>
+
+                    <strong>{{ keyword_match_percentage }}%</strong>
+                </div>
+
+                <progress
+                    value="{{ keyword_match_percentage }}"
+                    max="100">
+                </progress>
+
+                <p>
+                    {{ matched_skills|length }} out of
+                    {{ matched_skills|length + missing_skills|length }}
+                    identified job-description skills matched.
+                </p>
+
+            </div>
+
+
+            <!-- MATCHED AND MISSING KEYWORDS -->
+
+            <div class="two-column">
+
+                <div class="inner-card">
+
+                    <h3>Matched Keywords ({{ matched_skills|length }})</h3>
+
+                    {% if matched_skills %}
+
+                        <div class="tag-list">
+                            {% for skill in matched_skills %}
+                                <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+
+                    {% else %}
+
+                        <p>No matching keywords found.</p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="inner-card">
+
+                    <h3>Missing Keywords ({{ missing_skills|length }})</h3>
+
+                    {% if missing_skills %}
+
+                        <div class="tag-list">
+                            {% for skill in missing_skills %}
+                                <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+
+                    {% else %}
+
+                        <p>No missing keywords identified.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <h3>ATS Improvement Recommendations</h3>
+
+            <ul>
+                {% for recommendation in ats_recommendations %}
+                    <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+
+            <p>
+                <small>
+                    This is an estimated screening score, not a guarantee
+                    of compatibility with every Applicant Tracking System.
+                </small>
+            </p>
+
+        </section>
+
+
+        <!-- RESUME SECTION COMPLETENESS -->
+
+        <section class="section-card">
+
+            <h2 class="section-title">
+                Resume Section Completeness
+            </h2>
+
+            <h3>
+                Completeness Score: {{ section_completeness }}%
+            </h3>
+
+            <p>
+                {{ completed_sections }} out of
+                {{ total_sections }} sections detected.
+            </p>
+
+            {% for section, completed in resume_sections.items() %}
+
+                <div class="screening-row">
+
+                    <span>{{ section }}</span>
+
+                    {% if completed %}
+                        <span class="passed">Detected</span>
+                    {% else %}
+                        <span class="failed">Missing</span>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+
         <!-- INDIVIDUAL PROJECT ANALYSIS -->
 
         <section class="section-card">
 
             <h2 class="section-title">
-                📁 Individual Project Analysis
+                Individual Project Analysis
             </h2>
 
             {% if project_analysis %}
@@ -814,7 +426,7 @@
             <section class="section-card">
 
                 <h2 class="section-title">
-                    ✅ Skills Present in Resume
+                    Skills Present in Resume
                 </h2>
 
                 <p>
@@ -833,7 +445,7 @@
             <section class="section-card">
 
                 <h2 class="section-title">
-                    ❗ Missing Skills
+                    Missing Skills
                 </h2>
 
                 <p>
@@ -850,7 +462,7 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                💡 Recommended Skills to Learn
+                Recommended Skills to Learn
             </h2>
 
             {% if skill_gap_recommendations %}
@@ -899,7 +511,7 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                📈 Resume Improvement Scorecard
+                Resume Improvement Scorecard
             </h2>
 
             <p>
@@ -954,7 +566,7 @@
             <section class="section-card">
 
                 <h2 class="section-title">
-                    🛠 Suggestions to Improve Your Resume
+                    Suggestions to Improve Your Resume
                 </h2>
 
                 <ul>
@@ -973,7 +585,7 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                🎓 Certifications Found in Resume
+                Certifications Found in Resume
             </h2>
 
             {% if resume_certifications %}
@@ -1000,7 +612,7 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                📋 Certifications Mentioned in Job Description
+                Certifications Mentioned in Job Description
             </h2>
 
             {% if jd_certifications %}
@@ -1027,7 +639,7 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                ✅ Matching Certifications
+                Matching Certifications
             </h2>
 
             {% if matched_certifications %}
@@ -1052,7 +664,7 @@
         <section class="section-card">
 
             <h2 class="section-title">
-                ❗ Missing or Recommended Certifications
+                Missing or Recommended Certifications
             </h2>
 
             {% if missing_certifications %}
@@ -1072,55 +684,7 @@
         </section>
 
 
-        <!-- DOWNLOAD REPORT -->
 
-        <div class="button-area">
-
-            <a href="{{ url_for('download_report', filename=report_filename) }}"
-               class="accent-button">
-                📄 Download Resume Analysis Report
-            </a>
-
-        </div>
-
-
-        <!-- ANALYZE ANOTHER RESUME -->
-
-        <div class="button-area">
-
-            <a href="{{ url_for('index') }}"
-               class="accent-button">
-                🔄 Analyze Another Resume
-            </a>
-
-        </div>
-
-    </div>
-
-
-    <!-- FOOTER -->
-
-    <footer class="footer">
-
-        <p>CareerForge</p>
-
-        <p>Build Your Career. Prove Your Potential.</p>
-
-        <p>Designed & Developed by MD AYAAN AQRAB</p>
-
-        <p>
-            <a href="https://www.linkedin.com/in/md-ayaan-aqrab/"
-               target="_blank"
-               rel="noopener noreferrer">
-                LinkedIn Profile ↗
-            </a>
-        </p>
-
-        <small>© 2026 CareerForge. All rights reserved.</small>
-
-    </footer>
-
-</div>
-
+</main>
 </body>
 </html>
