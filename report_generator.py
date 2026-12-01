@@ -1,4 +1,6 @@
 
+from xml.sax.saxutils import escape
+
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -313,7 +315,7 @@ def generate_report(data, output_path):
     for project in data["project_analysis"]:
 
         story.append(Paragraph(
-            f"<b>{project['project_name']}</b>",
+            f"<b>{escape(project['project_name'])}</b>",
             styles["Heading3"]
         ))
 
@@ -323,7 +325,7 @@ def generate_report(data, output_path):
         ))
 
         story.append(Paragraph(
-            f"Technologies: {', '.join(project['all_technologies'])}",
+            f"Technologies: {escape(', '.join(project['all_technologies']))}",
             styles["BodyText"]
         ))
 

@@ -1,0 +1,101 @@
+import io
+import re
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from docx import Document
+from werkzeug.datastructures import MultiDict
+
+from app import app
+
+
+def csrf(response):
+    match = re.search(rb'name="csrf_token"\s+value="([^"]+)"', response.data)
+    if match is None:
+        raise AssertionError("Page did not include a CSRF token")
+    return match[1].decode()
+
+
+class SmokeTest(unittest.TestCase):
+    def test_resume_analysis_and_pdf(self):
+        client = app.test_client()
+        resume = Document()
+        for line in (
+            "Resume Test", "resume@example.com", "+91 98765 43210",
+            "Education", "B.E. in Computer Science", "Technical Skills",
+            "Python", "Projects", "Built an application in Python.",
+        ):
+            resume.add_paragraph(line)
+        upload = io.BytesIO()
+        resume.save(upload)
+        upload.seek(0)
+        result = client.post("/analyze", data={
+            "csrf_token": csrf(client.get("/")),
+            "resume": (upload, "sample.docx"),
+            "job_description": "Junior developer with Python and SQL skills",
+        })
+        self.assertEqual(result.status_code, 200)
+        self.assertIn(b"3 of 3 checks passed", result.data)
+        self.assertIn(b"1 of 2 detected job skills matched (50.0%)", result.data)
+        link = re.search(rb'href="([^"]+_report\.pdf)"', result.data)
+        self.assertIsNotNone(link)
+        report = client.get(link[1].decode())
+        try:
+            self.assertEqual(report.status_code, 200)
+            self.assertTrue(report.data.startswith(b"%PDF"))
+        finally:
+            report.close()
+
+    def test_student_and_recruiter_workflow(self):
+        student, recruiter = app.test_client(), app.test_client()
+
+        def submit(client, page, data, target=None):
+            fields = MultiDict(data)
+            fields.add("csrf_token", csrf(client.get(page)))
+            return client.post(target or page, data=fields)
+
+        for client, role in ((student, "student"), (recruiter, "recruiter")):
+            credentials = {"email": f"{role}@example.com", "password": "local-test-only"}
+            registered = submit(client, "/career/register", {**credentials, "name": role, "role": role})
+            self.assertEqual(registered.status_code, 302)
+            other = "student" if role == "recruiter" else "recruiter"
+            self.assertEqual(submit(client, f"/career/login/{other}", credentials).status_code, 401)
+            self.assertEqual(submit(client, f"/career/login/{role}", credentials).status_code, 302)
+
+        profile = {"education": "B.E.", "skills": "Python", "projects": "Demo", "certifications": ""}
+        self.assertEqual(submit(student, "/career/profile", profile).status_code, 302)
+        job = {"title": "Python Developer", "company": "Sample", "description": "Build APIs",
+               "qualifications": "B.E.", "skills": "Python, SQL"}
+        self.assertEqual(submit(recruiter, "/career/jobs/new", job).status_code, 302)
+        self.assertIn(b"50.0% skill match", student.get("/career/dashboard?q=sample").data)
+        self.assertIn(b"No jobs match", student.get("/career/dashboard?q=notpresent").data)
+        self.assertEqual(student.get("/career/jobs/1/resume").status_code, 200)
+        self.assertEqual(submit(student, "/career/dashboard", {}, "/career/jobs/1/apply").status_code, 302)
+        review = "/career/jobs/1/applicants"
+        self.assertIn(b"student@example.com", recruiter.get(review).data)
+        self.assertEqual(student.get(review).status_code, 403)
+        self.assertEqual(submit(recruiter, review, {}, review + "/1/shortlist").status_code, 302)
+        self.assertEqual(submit(recruiter, "/career/dashboard", {}, "/career/jobs/1/close").status_code, 302)
+        self.assertNotIn(b"Python Developer", student.get("/career/dashboard").data)
+        tracked = student.get("/career/dashboard?view=applications")
+        self.assertIn(b"Shortlisted", tracked.data)
+        self.assertIn(b"Closed to new applications", tracked.data)
+
+
+def setUpModule():
+    global temp, original_db
+    temp = TemporaryDirectory()
+    original_db = app.config["CAREER_DATABASE"]
+    import sqlite3
+    from contextlib import closing
+    from career import SCHEMA
+
+    app.config["CAREER_DATABASE"] = Path(temp.name) / "test.sqlite3"
+    with closing(sqlite3.connect(app.config["CAREER_DATABASE"])) as database:
+        database.executescript(SCHEMA)
+
+
+def tearDownModule():
+    app.config["CAREER_DATABASE"] = original_db
+    temp.cleanup()
