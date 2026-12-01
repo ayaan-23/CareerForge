@@ -16,7 +16,7 @@
 
     <style>
         /* =====================================
-           CAREERFORGE - BLACK & GOLD THEME
+           CAREERFORGE - BLACK & WHITE THEME
            ===================================== */
 
         * {
@@ -52,8 +52,8 @@
         .gradient-text {
             background: linear-gradient(
                 90deg,
-                #D4A94D,
-                #F5D58A
+                #ffffff,
+                #eeeeee
             );
             -webkit-background-clip: text;
             background-clip: text;
@@ -68,7 +68,7 @@
 
         .tagline {
             font-size: 19px;
-            color: #D4A94D;
+            color: #ffffff;
             margin-top: 15px;
         }
 
@@ -90,7 +90,7 @@
         }
 
         .section-heading {
-            color: #F5D58A;
+            color: #eeeeee;
             font-size: 25px;
             font-weight: bold;
             margin-top: 0;
@@ -101,7 +101,7 @@
 
         label {
             display: block;
-            color: #F5D58A;
+            color: #eeeeee;
             font-weight: 600;
             margin-bottom: 10px;
         }
@@ -131,8 +131,8 @@
         input:focus,
         textarea:focus {
             outline: none;
-            border-color: #D4A94D;
-            box-shadow: 0 0 0 2px rgba(212,169,77,0.15);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.15);
         }
 
         .form-group {
@@ -145,8 +145,8 @@
             display: inline-block;
             background: linear-gradient(
                 90deg,
-                #D4A94D,
-                #F5D58A
+                #ffffff,
+                #eeeeee
             );
             color: #111111;
             border: none;
@@ -160,7 +160,7 @@
 
         .primary-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(212,169,77,0.2);
+            box-shadow: 0 8px 20px rgba(255,255,255,0.2);
         }
 
         /* Features */
@@ -181,7 +181,7 @@
         }
 
         .feature-card:hover {
-            border-color: #D4A94D;
+            border-color: #ffffff;
             transform: translateY(-4px);
         }
 
@@ -191,7 +191,7 @@
         }
 
         .feature-card h3 {
-            color: #F5D58A;
+            color: #eeeeee;
             font-size: 18px;
             margin-bottom: 10px;
         }
@@ -210,63 +210,11 @@
         }
 
         .model-info strong {
-            color: #F5D58A;
+            color: #eeeeee;
         }
 
         .model-info ul {
             padding-left: 22px;
-        }
-
-        /* Developer footer */
-
-        .developer-footer {
-            text-align: center;
-            padding: 35px 20px;
-            background: #202020;
-            border: 1px solid #414141;
-            border-radius: 18px;
-            margin-top: 35px;
-        }
-
-        .developer-label {
-            color: #AAAAAA;
-            font-size: 14px;
-        }
-
-        .developer-name {
-            font-size: 25px;
-            font-weight: bold;
-            margin-top: 12px;
-            color: #F5D58A;
-        }
-
-        .developer-role {
-            color: #AAAAAA;
-            margin-top: 8px;
-            font-size: 14px;
-        }
-
-        .linkedin-btn {
-            display: inline-block;
-            margin-top: 22px;
-            padding: 12px 25px;
-            background: #D4A94D;
-            color: #111111 !important;
-            text-decoration: none;
-            font-weight: bold;
-            border-radius: 8px;
-            transition: 0.3s;
-        }
-
-        .linkedin-btn:hover {
-            background: #F5D58A;
-            transform: translateY(-2px);
-        }
-
-        .copyright {
-            color: #777777;
-            font-size: 13px;
-            margin-top: 28px;
         }
 
         /* Responsive design */
@@ -301,10 +249,6 @@
         @media (max-width: 400px) {
             .header h1 {
                 font-size: 30px;
-            }
-
-            .developer-name {
-                font-size: 21px;
             }
         }
 
@@ -345,8 +289,7 @@ body {
 }
 
 .glass-card,
-.features-grid,
-.developer-footer {
+.features-grid {
     width: 100% !important;
     max-width: 100%;
     margin-left: auto !important;
@@ -375,7 +318,7 @@ body {
 
 <div class="main-container">
     <nav aria-label="Career workspace" style="text-align: right; margin-bottom: 1rem;">
-        <a href="{{ url_for('career.home') }}" style="color: #F5D58A; text-decoration: underline;">Student and recruiter workspace</a>
+        <a href="{{ url_for('career.home') }}" style="color: #eeeeee; text-decoration: underline;">Student and recruiter workspace</a>
     </nav>
 
     <!-- HEADER -->
@@ -562,37 +505,6 @@ body {
 
     </section>
 
-
-    <!-- DEVELOPER PROFILE -->
-
-    <footer class="developer-footer">
-
-        <p class="developer-label">
-            Designed & Developed By
-        </p>
-
-        <h2 class="developer-name">
-            MD AYAAN AQRAB
-        </h2>
-
-        <p class="developer-role">
-            Computer Science Engineering Student
-        </p>
-
-        <a
-            href="https://www.linkedin.com/in/md-ayaan-aqrab/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="linkedin-btn"
-        >
-            LinkedIn Profile ↗
-        </a>
-
-        <p class="copyright">
-            © 2026 CareerForge. All rights reserved.
-        </p>
-
-    </footer>
 
 </div>
 

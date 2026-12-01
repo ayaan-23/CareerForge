@@ -13,19 +13,19 @@
 
     <style>
         /* =====================================
-           CAREERFORGE - MIDNIGHT BLACK & GOLD
+           CAREERFORGE - MIDNIGHT BLACK & WHITE
            ===================================== */
 
         :root {
             --bg: #111111;
             --card: #202020;
             --card-alt: #292929;
-            --gold: #D4A94D;
-            --gold-light: #F5D58A;
+            --accent: #ffffff;
+            --accent-muted: #eeeeee;
             --text: #F5F5F5;
             --muted: #B9B9B9;
             --border: #414141;
-            --green: #55C995;
+            --green: #dddddd;
         }
 
         * {
@@ -68,7 +68,7 @@
         }
 
         .interview-header h1 {
-            color: var(--gold-light);
+            color: var(--accent-muted);
             font-size: 32px;
             font-weight: 800;
         }
@@ -83,7 +83,7 @@
         .interview-progress {
             margin: 25px 0 12px;
             font-weight: bold;
-            color: var(--gold-light);
+            color: var(--accent-muted);
             display: flex;
             justify-content: space-between;
         }
@@ -101,8 +101,8 @@
             width: 5%;
             background: linear-gradient(
                 90deg,
-                var(--gold),
-                var(--gold-light)
+                var(--accent),
+                var(--accent-muted)
             );
             border-radius: 20px;
             transition: width .3s ease;
@@ -120,9 +120,9 @@
 
         .category {
             display: inline-block;
-            background: #34302a;
-            color: var(--gold-light);
-            border: 1px solid #66532f;
+            background: #303030;
+            color: var(--accent-muted);
+            border: 1px solid #686868;
             padding: 8px 16px;
             border-radius: 20px;
             font-weight: bold;
@@ -132,7 +132,7 @@
         #question {
             margin: 25px 0;
             line-height: 1.6;
-            color: var(--gold-light);
+            color: var(--accent-muted);
             font-size: 23px;
         }
 
@@ -155,8 +155,8 @@
 
         #answer:focus {
             outline: none;
-            border-color: var(--gold);
-            box-shadow: 0 0 0 2px rgba(212,169,77,.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255,255,255,.15);
         }
 
         #answer::placeholder {
@@ -179,7 +179,7 @@
             padding: 13px 20px;
             border: none;
             border-radius: 8px;
-            background: var(--gold);
+            background: var(--accent);
             color: #111111;
             cursor: pointer;
             font-size: 14px;
@@ -190,7 +190,7 @@
         .voice-controls button:hover,
         .interview-buttons button:hover,
         #finishBtn:hover {
-            background: var(--gold-light);
+            background: var(--accent-muted);
             transform: translateY(-2px);
         }
 
@@ -203,7 +203,7 @@
         /* Voice status */
 
         #voiceStatus {
-            color: var(--gold-light);
+            color: var(--accent-muted);
             margin-top: 15px;
             font-size: 14px;
             min-height: 20px;
@@ -219,7 +219,7 @@
         }
 
         #finishBtn:hover {
-            background: #78E0B0;
+            background: #eeeeee;
         }
 
         /* Form */
@@ -239,7 +239,7 @@
         }
 
         .interview-footer a {
-            color: var(--gold-light);
+            color: var(--accent-muted);
             text-decoration: none;
         }
 

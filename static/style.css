@@ -11,7 +11,7 @@
 }
 
 .project-card h3 {
-    color: #2563eb;
+    color: #333333;
 }
 
 .project-card progress {
@@ -21,15 +21,15 @@
 
 .skill-tag {
     display: inline-block;
-    background: #e0e7ff;
-    color: #1e40af;
+    background: #eeeeee;
+    color: #333333;
     padding: 5px 10px;
     margin: 4px;
     border-radius: 15px;
     font-size: 13px;
 }
 .try-again-btn {
-    background-color: #16a085;
+    background-color: #444444;
     color: white;
     padding: 18px 32px;
     border: none;
@@ -40,33 +40,33 @@
 }
 
 .try-again-btn:hover {
-    background-color: #13856e;
+    background-color: #333333;
 }
 /* Grammar feedback section */
 .grammar-feedback {
-    background: #fff8e7;
-    border-left: 5px solid #e5a000;
+    background: #f7f7f7;
+    border-left: 5px solid #636363;
     padding: 15px 20px;
     margin-top: 18px;
     border-radius: 8px;
 }
 
 .grammar-feedback h4 {
-    color: #9a6700;
+    color: #494949;
     margin-top: 0;
 }
 
 /* Suggested answer section */
 .suggested-answer {
-    background: #eaf5ff;
-    border-left: 5px solid #2878d0;
+    background: #f3f3f3;
+    border-left: 5px solid #555555;
     padding: 15px 20px;
     margin-top: 18px;
     border-radius: 8px;
 }
 
 .suggested-answer h4 {
-    color: #15569a;
+    color: #3c3c3c;
     margin-top: 0;
 }
 
@@ -118,7 +118,7 @@
     }
 }
 .try-again-btn {
-    background-color: #16a085;
+    background-color: #444444;
     color: white;
     padding: 18px 32px;
     border: none;
@@ -129,24 +129,24 @@
 }
 
 .try-again-btn:hover {
-    background-color: #13856e;
+    background-color: #333333;
 }
 
 /* ==================================
-   CAREERFORGE - BLACK & GOLD THEME
+   CAREERFORGE - BLACK & WHITE THEME
    ================================== */
 
 :root {
     --bg: #111111;
     --surface: #202020;
     --surface-light: #292929;
-    --gold: #D4A94D;
-    --gold-light: #F5D58A;
+    --accent: #ffffff;
+    --accent-muted: #eeeeee;
     --text: #F5F5F5;
     --muted: #B9B9B9;
     --border: #414141;
-    --danger: #EF7777;
-    --success: #55C995;
+    --danger: #eeeeee;
+    --success: #dddddd;
 }
 
 * {
@@ -161,7 +161,7 @@ body {
 
 /* Main headings */
 h1, h2, h3, h4 {
-    color: var(--gold-light);
+    color: var(--accent-muted);
 }
 
 /* Main content cards */
@@ -198,12 +198,12 @@ p, li, label, span {
     color: var(--muted) !important;
 }
 
-/* Gold gradient headings */
+/* Grayscale gradient headings */
 .gradient-text {
     background: linear-gradient(
         90deg,
-        var(--gold),
-        var(--gold-light)
+        var(--accent),
+        var(--accent-muted)
     );
     -webkit-background-clip: text;
     background-clip: text;
@@ -214,7 +214,7 @@ p, li, label, span {
 button,
 .primary-btn,
 .try-again-btn {
-    background: var(--gold) !important;
+    background: var(--accent) !important;
     color: #111111 !important;
     border: none;
     border-radius: 8px;
@@ -225,7 +225,7 @@ button,
 button:hover,
 .primary-btn:hover,
 .try-again-btn:hover {
-    background: var(--gold-light) !important;
+    background: var(--accent-muted) !important;
     color: #111111 !important;
     transform: translateY(-2px);
 }
@@ -249,22 +249,22 @@ input:focus,
 textarea:focus,
 select:focus {
     outline: none;
-    border-color: var(--gold) !important;
-    box-shadow: 0 0 0 2px rgba(212,169,77,0.15);
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.15);
 }
 
 /* Links */
 a {
-    color: var(--gold-light);
+    color: var(--accent-muted);
 }
 
 a:hover {
-    color: var(--gold);
+    color: var(--accent);
 }
 
 /* Progress bars */
 progress {
-    accent-color: var(--gold);
+    accent-color: var(--accent);
 }
 
 progress::-webkit-progress-bar {
@@ -272,11 +272,11 @@ progress::-webkit-progress-bar {
 }
 
 progress::-webkit-progress-value {
-    background: var(--gold);
+    background: var(--accent);
 }
 
 progress::-moz-progress-bar {
-    background: var(--gold);
+    background: var(--accent);
 }
 
 /* Score and information panels */
@@ -289,11 +289,11 @@ progress::-moz-progress-bar {
 }
 
 .suggested-answer {
-    border-left: 5px solid var(--gold);
+    border-left: 5px solid var(--accent);
 }
 
 .grammar-feedback {
-    border-left: 5px solid #D4A94D;
+    border-left: 5px solid #ffffff;
 }
 
 /* Status colors */
@@ -315,7 +315,7 @@ table {
 
 th {
     background: #303030;
-    color: var(--gold-light);
+    color: var(--accent-muted);
 }
 
 td, th {
