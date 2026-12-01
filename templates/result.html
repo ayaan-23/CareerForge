@@ -13,20 +13,20 @@
 
     <style>
         /* =====================================
-           CAREERFORGE BLACK & GOLD THEME
+           CAREERFORGE BLACK & WHITE THEME
            ===================================== */
 
         :root {
             --bg: #111111;
             --card: #202020;
             --card-alt: #292929;
-            --gold: #D4A94D;
-            --gold-light: #F5D58A;
+            --accent: #ffffff;
+            --accent-muted: #eeeeee;
             --text: #F5F5F5;
             --muted: #B9B9B9;
             --border: #414141;
-            --green: #55C995;
-            --red: #EF7777;
+            --green: #dddddd;
+            --red: #eeeeee;
         }
 
         * {
@@ -57,7 +57,7 @@
         }
 
         h1, h2, h3, h4 {
-            color: var(--gold-light);
+            color: var(--accent-muted);
         }
 
         p, li, span {
@@ -65,7 +65,7 @@
         }
 
         strong {
-            color: var(--gold-light);
+            color: var(--accent-muted);
         }
 
         .page-title {
@@ -73,7 +73,7 @@
             font-size: 34px;
             font-weight: 800;
             margin-bottom: 30px;
-            color: var(--gold-light);
+            color: var(--accent-muted);
         }
 
         .section-card {
@@ -106,7 +106,7 @@
         .score-number {
             font-size: 58px;
             font-weight: 800;
-            color: var(--gold);
+            color: var(--accent);
             margin: 10px 0;
         }
 
@@ -114,8 +114,8 @@
 
         .interview-box {
             text-align: center;
-            background: #29251d;
-            border: 1px solid #66532f;
+            background: #292929;
+            border: 1px solid #686868;
             border-radius: 14px;
             padding: 25px;
             margin-bottom: 30px;
@@ -146,8 +146,8 @@
         progress::-webkit-progress-value {
             background: linear-gradient(
                 90deg,
-                var(--gold),
-                var(--gold-light)
+                var(--accent),
+                var(--accent-muted)
             );
             border-radius: 20px;
         }
@@ -155,8 +155,8 @@
         progress::-moz-progress-bar {
             background: linear-gradient(
                 90deg,
-                var(--gold),
-                var(--gold-light)
+                var(--accent),
+                var(--accent-muted)
             );
             border-radius: 20px;
         }
@@ -175,7 +175,7 @@
         }
 
         .score-label strong {
-            color: var(--gold-light);
+            color: var(--accent-muted);
         }
 
         /* Screening rows */
@@ -229,9 +229,9 @@
             padding: 6px 12px;
             margin: 3px;
             border-radius: 20px;
-            background: #34302a;
-            border: 1px solid #66532f;
-            color: var(--gold-light);
+            background: #303030;
+            border: 1px solid #686868;
+            color: var(--accent-muted);
             font-size: 13px;
         }
 
@@ -251,7 +251,7 @@
         }
 
         .project-card h4 {
-            color: var(--gold);
+            color: var(--accent);
         }
 
         .score-details {
@@ -268,8 +268,8 @@
         /* Recommendations */
 
         .recommendation-card {
-            background: #29251d;
-            border-left: 4px solid var(--gold);
+            background: #292929;
+            border-left: 4px solid var(--accent);
             border-radius: 8px;
             padding: 20px;
             margin-bottom: 20px;
@@ -281,16 +281,16 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
-            background: #34302a;
-            color: var(--gold-light);
-            border: 1px solid #66532f;
+            background: #303030;
+            color: var(--accent-muted);
+            border: 1px solid #686868;
         }
 
         /* Buttons */
 
-        .gold-button {
+        .accent-button {
             display: inline-block;
-            background: var(--gold);
+            background: var(--accent);
             color: #111111 !important;
             padding: 13px 25px;
             border: none;
@@ -302,8 +302,8 @@
             transition: .25s ease;
         }
 
-        .gold-button:hover {
-            background: var(--gold-light);
+        .accent-button:hover {
+            background: var(--accent-muted);
             transform: translateY(-2px);
         }
 
@@ -359,7 +359,7 @@
                 flex-direction: column;
             }
 
-            .gold-button {
+            .accent-button {
                 width: 100%;
                 text-align: center;
             }
@@ -369,7 +369,7 @@
 
 .project-card h3,
 .project-card h4 {
-    color: #F5D58A !important;
+    color: #eeeeee !important;
 }
 
 .project-card {
@@ -383,7 +383,7 @@
 }
 
 .project-card strong {
-    color: #D4A94D !important;
+    color: #ffffff !important;
 }
 
     </style>
@@ -430,7 +430,7 @@
                        name="job_description"
                        value="{{ job_desc }}">
 
-                <button type="submit" class="gold-button">
+                <button type="submit" class="accent-button">
                     🚀 Start Mock Interview
                 </button>
 
@@ -1077,7 +1077,7 @@
         <div class="button-area">
 
             <a href="{{ url_for('download_report', filename=report_filename) }}"
-               class="gold-button">
+               class="accent-button">
                 📄 Download Resume Analysis Report
             </a>
 
@@ -1089,7 +1089,7 @@
         <div class="button-area">
 
             <a href="{{ url_for('index') }}"
-               class="gold-button">
+               class="accent-button">
                 🔄 Analyze Another Resume
             </a>
 
