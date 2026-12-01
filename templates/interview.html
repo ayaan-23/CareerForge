@@ -105,6 +105,8 @@ const progressElement =
 
 function displayQuestion() {
 
+    stopVoiceAnswer();
+
     const item = interviewQuestions[currentIndex];
 
     categoryElement.textContent = item.category;
@@ -230,74 +232,83 @@ function speakQuestion() {
 
 // Voice answer
 
-function startVoiceAnswer() {
+function stopVoiceAnswer() {
+    if (!recognition) return;
 
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-
-        alert(
-            "Voice recognition is not supported in this browser. Please use text mode."
-        );
-
-        return;
-
-    }
-
-    if (recognition) {
-        recognition.stop();
-    }
-
-    const questionIndex = currentIndex;
-    recognition = new SpeechRecognition();
-
-    recognition.lang = "en-IN";
-
-    recognition.continuous = false;
-
-    recognition.interimResults = false;
-
-    document.getElementById("voiceStatus").textContent =
-        "Listening…";
-
-    document.getElementById("voiceBtn").disabled = true;
-
-    recognition.onresult = function(event) {
-
-        if (questionIndex !== currentIndex) return;
-
-        const spokenText =
-            event.results[0][0].transcript;
-
-        answerElement.value +=
-            (answerElement.value ? " " : "") + spokenText;
-
-        saveCurrentAnswer();
-
-        document.getElementById("voiceStatus").textContent =
-            "Voice answer captured successfully.";
-
-    };
-
-    recognition.onerror = function(event) {
-
-        document.getElementById("voiceStatus").textContent =
-            "Voice recognition error: " + event.error;
-
-    };
-
-    recognition.onend = function() {
-
-        document.getElementById("voiceBtn").disabled = false;
-
-    };
-
-    recognition.start();
-
+    const recorder = recognition;
+    recognition = null;
+    document.getElementById("voiceBtn").disabled = false;
+    recorder.abort();
 }
 
+function startVoiceAnswer() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const status = document.getElementById("voiceStatus");
+    const button = document.getElementById("voiceBtn");
+
+    if (!window.isSecureContext) {
+        status.textContent = "Open CareerForge on localhost or HTTPS to use the microphone.";
+        return;
+    }
+    if (!SpeechRecognition) {
+        status.textContent = "Voice answers are unavailable in this browser. You can type your answer.";
+        return;
+    }
+    if (recognition) return;
+
+    const questionIndex = currentIndex;
+    try {
+        const recorder = new SpeechRecognition();
+        recognition = recorder;
+        recorder.lang = "en-IN";
+        recorder.continuous = false;
+        recorder.interimResults = false;
+
+        const finish = () => {
+            recognition = null;
+            button.disabled = false;
+        };
+
+        recorder.onstart = () => {
+            if (recognition === recorder) status.textContent = "Listening…";
+        };
+        recorder.onresult = (event) => {
+            if (recognition !== recorder || questionIndex !== currentIndex) return;
+            const transcript = event.results[event.resultIndex][0].transcript.trim();
+            if (!transcript) return;
+            answerElement.value = [answerElement.value.trim(), transcript].filter(Boolean).join(" ");
+            saveCurrentAnswer();
+            status.textContent = "Voice answer added. You can edit it before continuing.";
+        };
+        recorder.onerror = (event) => {
+            if (recognition !== recorder) return;
+            const messages = {
+                "not-allowed": "Microphone access was denied. Allow it in your browser's site settings, then try again.",
+                "service-not-allowed": "This browser blocked its speech recognition service. You can type your answer.",
+                "audio-capture": "No microphone was available. Check your input device, then try again.",
+                "no-speech": "No speech was detected. Try again and speak after Listening appears.",
+                "network": "The speech service could not connect. Check your internet connection or type your answer.",
+            };
+            status.textContent = messages[event.error] || "Voice recognition stopped. Try again or type your answer.";
+            finish();
+        };
+        recorder.onend = () => {
+            if (recognition !== recorder) return;
+            if (status.textContent === "Listening…" || status.textContent === "Starting microphone…") {
+                status.textContent = "No voice answer was captured. Try again or type your answer.";
+            }
+            finish();
+        };
+
+        button.disabled = true;
+        status.textContent = "Starting microphone…";
+        recorder.start();
+    } catch {
+        recognition = null;
+        button.disabled = false;
+        status.textContent = "The microphone could not start. Check site permissions or type your answer.";
+    }
+}
 
 // Submit interview
 
@@ -305,6 +316,7 @@ document.getElementById("submitForm").addEventListener(
     "submit",
     function(event) {
 
+        stopVoiceAnswer();
         saveCurrentAnswer();
 
         // Skipped and unanswered questions are allowed.
