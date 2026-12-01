@@ -4,37 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CareerForge | Career workspace</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #111; color: #f5f5f5; font: 1rem/1.55 system-ui, sans-serif; }
-        main, nav { width: min(56rem, 100% - 2rem); margin: auto; }
-        nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem 0; }
-        main { padding: 1rem 0 3rem; }
-        nav strong { margin-right: auto; }
-        a, h1, h2 { color: #eeeeee; }
-        section, article { background: #202020; border: 1px solid #444; border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; }
-        h2 { margin-top: 0; }
-        label { display: block; margin-bottom: 1rem; font-weight: 600; }
-        input, textarea, select { display: block; width: 100%; margin-top: .35rem; padding: .65rem; border: 1px solid #666; border-radius: .4rem; background: #151515; color: inherit; font: inherit; }
-        textarea { min-height: 5rem; resize: vertical; }
-        button, .button { display: inline-block; border: 0; border-radius: .4rem; background: #eeeeee; color: #111; padding: .6rem 1rem; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
-        dd { margin: .15rem 0 .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-        dt { font-weight: 700; }
-        article p { white-space: pre-wrap; overflow-wrap: anywhere; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
 </head>
-<body>
-<nav aria-label="Main navigation">
-    <strong>CareerForge</strong>
+<body class="workspace">
+<header class="site-header">
+<nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('career.home') }}">CareerForge</a>
     <a href="{{ url_for('index') }}">Resume analyzer</a>
     {% if g.career_user %}
         <a href="{{ url_for('career.dashboard') }}">Dashboard</a>
         <form method="post" action="{{ url_for('career.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit">Sign out</button>
+            <button class="secondary" type="submit">Sign out</button>
         </form>
     {% endif %}
 </nav>
+</header>
 <main>
     {% for message in get_flashed_messages() %}
         <p role="status">{{ message }}</p>
@@ -42,14 +27,20 @@
 
     {% if page == 'sign_in_options' %}
         <h1>Sign in to CareerForge</h1>
-        <section>
-            <p><a class="button" href="{{ url_for('career.role_login', role='student') }}">Student sign in</a></p>
-            <p><a class="button" href="{{ url_for('career.role_login', role='recruiter') }}">Recruiter sign in</a></p>
-            <p>New to CareerForge? <a href="{{ url_for('career.register') }}">Create an account</a></p>
-        </section>
+        <div class="role-options">
+            <a class="panel role-card" href="{{ url_for('career.role_login', role='student') }}">
+                <strong>Student sign in</strong>
+                <span>Find jobs and track your applications.</span>
+            </a>
+            <a class="panel role-card" href="{{ url_for('career.role_login', role='recruiter') }}">
+                <strong>Recruiter sign in</strong>
+                <span>Manage job postings and review applicants.</span>
+            </a>
+        </div>
+        <p class="account-note">New to CareerForge? <a href="{{ url_for('career.register') }}">Create an account</a></p>
     {% elif page in ('login', 'register') %}
         <h1>{{ 'Create an account' if page == 'register' else role | title ~ ' sign in' }}</h1>
-        <section>
+        <section class="narrow">
             <form method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 {% if page == 'register' %}
@@ -81,10 +72,12 @@
         </section>
     {% elif page == 'dashboard' %}
         <h1>{{ 'Student' if g.career_user.role == 'student' else 'Recruiter' }} dashboard</h1>
-        <p>Welcome, {{ g.career_user.name }}.</p>
+        <p class="muted">Welcome, {{ g.career_user.name }}.</p>
         {% if g.career_user.role == 'student' %}
-            <a class="button" href="{{ url_for('career.profile') }}">Edit profile</a>
-            <a class="button" href="{{ url_for('career.practice_history') }}">Interview history</a>
+            <div class="dashboard-actions">
+            <a class="button secondary" href="{{ url_for('career.profile') }}">Edit profile</a>
+            <a class="button secondary" href="{{ url_for('career.practice_history') }}">Interview history</a>
+            </div>
             {% if tracking %}
                 <a class="button" href="{{ url_for('career.dashboard') }}">Browse jobs</a>
                 <h2>My applications</h2>
@@ -99,7 +92,7 @@
                 <p>Add skills to your profile to see personalized match scores.</p>
             {% endif %}
             {% if not tracking %}
-            <form method="get" action="{{ url_for('career.dashboard') }}">
+            <form class="dashboard-search" method="get" action="{{ url_for('career.dashboard') }}">
                 <label>Search jobs
                     <input type="search" name="q" value="{{ query }}" maxlength="100"
                            placeholder="Job title, company, or skill">
@@ -109,7 +102,7 @@
             </form>
             {% endif %}
         {% else %}
-            <a class="button" href="{{ url_for('career.new_job') }}">Post a job</a>
+            <div class="dashboard-actions"><a class="button" href="{{ url_for('career.new_job') }}">Post a job</a></div>
             <h2>Your job postings</h2>
         {% endif %}
         {% for job in jobs %}
