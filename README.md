@@ -22,7 +22,7 @@ $env:SECRET_KEY = [guid]::NewGuid().ToString()
 .\.venv\Scripts\python.exe app.py
 ```
 
-If you already created the virtual environment and installed the dependencies, run only the last two commands. First startup can take longer while the resume analyzer downloads its model. Once the server is running, open [CareerForge](http://127.0.0.1:5000) and choose **Student and recruiter workspace**.
+If you already created the virtual environment and installed the dependencies, run only the last two commands. The first resume analysis downloads the model weights (about 1.4 GB). The student and recruiter workspace can open while the model is still unavailable. Once the server is running, open [CareerForge](http://127.0.0.1:5000) and choose **Student and recruiter workspace**.
 
 ## Demo walkthrough
 

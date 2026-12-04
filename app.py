@@ -15,12 +15,14 @@ import fitz as pymupdf
 import time
 import json
 import re
+from threading import Lock
 
 from interview_generator import (
     generate_interview_questions,
     evaluate_answer
 )
 
+from huggingface_hub import snapshot_download
 from sentence_transformers import SentenceTransformer, util
 from utils import extract_skills, extract_certifications
 
@@ -115,13 +117,23 @@ def extract_resume_text(file_path):
 # 3. LOAD AI MODEL
 # =========================================================
 
-print("Loading AI model...")
+MODEL_ID = "sentence-transformers/stsb-roberta-large"
+_resume_model = None
+_resume_model_lock = Lock()
 
-model = SentenceTransformer('stsb-roberta-large')
 
-model.eval()
-
-print("AI model loaded successfully!")
+def get_resume_model():
+    global _resume_model
+    with _resume_model_lock:
+        if _resume_model is None:
+            model_path = snapshot_download(
+                repo_id=MODEL_ID,
+                allow_patterns=["*.json", "merges.txt", "model.safetensors"],
+            )
+            model = SentenceTransformer(model_path)
+            model.eval()
+            _resume_model = model
+        return _resume_model
 
 
 # =========================================================
@@ -218,6 +230,12 @@ def analyze():
             return "No readable text found in the uploaded resume.", 400
 
         # 2. Calculate semantic similarity
+
+        try:
+            model = get_resume_model()
+        except Exception:
+            app.logger.exception("Resume similarity model could not load")
+            return "Resume analysis is temporarily unavailable. Please try again.", 503
 
         embeddings = model.encode(
             [resume_text, job_desc],
