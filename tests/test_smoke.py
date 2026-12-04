@@ -8,7 +8,8 @@ from unittest.mock import patch
 from docx import Document
 from werkzeug.datastructures import MultiDict
 
-from app import app
+from app import app, get_resume_model
+from sentence_transformers import util
 
 
 def csrf(response):
@@ -47,6 +48,16 @@ class SmokeTest(unittest.TestCase):
             self.assertTrue(report.data.startswith(b"%PDF"))
         finally:
             report.close()
+
+    def test_semantic_model_prefers_related_text(self):
+        vectors = get_resume_model().encode([
+            "Built Python scripts and wrote SQL queries to analyze customer data.",
+            "Develop Python tools and query databases with SQL for data analysis.",
+            "Plant roses in a sunny spot and water the garden regularly.",
+        ], convert_to_tensor=True)
+        related = util.pytorch_cos_sim(vectors[0], vectors[1]).item()
+        unrelated = util.pytorch_cos_sim(vectors[0], vectors[2]).item()
+        self.assertGreater(related, unrelated)
 
     def test_student_and_recruiter_workflow(self):
         student, recruiter = app.test_client(), app.test_client()
