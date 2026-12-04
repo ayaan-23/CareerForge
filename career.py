@@ -503,6 +503,14 @@ def applicants(job_id):
     if status not in ("", "Submitted", "Shortlisted"):
         abort(400)
 
+    qualification = request.args.get("qualification", "").strip()[:100]
+    skills = request.args.get("skills", "").strip()[:200]
+    required_skills = skill_entries(skills)
+    shared_only = request.args.get("shared_badge") == "1"
+    minimum_match = request.args.get("min_match", type=int)
+    if request.args.get("min_match") and (minimum_match is None or not 0 <= minimum_match <= 100):
+        abort(400)
+
     applicants = []
     rows = get_db().execute(
         """
@@ -516,7 +524,16 @@ def applicants(job_id):
     )
     for row in rows:
         profile = json.loads(row["profile_snapshot"])
-        match = job_match(skill_entries(profile["skills"]), job["skills"])
+        profile_skills = skill_entries(profile["skills"])
+        if (
+            qualification.casefold() not in profile["education"].casefold()
+            or not required_skills.keys() <= profile_skills.keys()
+            or (shared_only and not row["badge"])
+        ):
+            continue
+        match = job_match(profile_skills, job["skills"])
+        if minimum_match is not None and (match is None or match["score"] < minimum_match):
+            continue
         applicants.append({"application": row, "profile": profile, "match": match})
     applicants.sort(
         key=lambda applicant: applicant["match"]["score"] if applicant["match"] else -1,
@@ -524,7 +541,8 @@ def applicants(job_id):
     )
     return render_template(
         "career.html", page="applicants", job=job, applicants=applicants,
-        status=status, profile_fields=PROFILE_FIELDS,
+        status=status, profile_fields=PROFILE_FIELDS, qualification=qualification,
+        skills=skills, shared_only=shared_only, minimum_match=minimum_match,
     )
 
 

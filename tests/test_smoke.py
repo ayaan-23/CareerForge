@@ -91,6 +91,13 @@ class SmokeTest(unittest.TestCase):
         review = "/career/jobs/1/applicants"
         self.assertIn(b"student@example.com", recruiter.get(review).data)
         self.assertEqual(student.get(review).status_code, 403)
+        self.assertIn(b"student@example.com", recruiter.get(review, query_string={
+            "qualification": "b.e.", "skills": "python", "min_match": 50,
+        }).data)
+        for filters in ({"qualification": "PhD"}, {"skills": "Python, SQL"},
+                        {"min_match": 51}, {"shared_badge": "1"}):
+            self.assertIn(b"No applications match", recruiter.get(review, query_string=filters).data)
+        self.assertEqual(recruiter.get(review + "?min_match=101").status_code, 400)
         badge_route = "/career/jobs/1/application/badge"
         self.assertNotIn(b"Share interview badge", student.get("/career/dashboard").data)
         self.assertEqual(submit(student, "/career/dashboard", {"action": "share"}, badge_route).status_code, 302)
@@ -109,6 +116,7 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(submit(student, "/career/dashboard", {"action": "share"}, badge_route).status_code, 302)
         shared = recruiter.get(review).data
         self.assertIn(b"Interview Ready", shared)
+        self.assertIn(b"student@example.com", recruiter.get(review + "?shared_badge=1").data)
         self.assertNotIn(b"Private answer text", shared)
         self.assertEqual(submit(student, "/career/dashboard", {"action": "remove"}, badge_route).status_code, 302)
         self.assertNotIn(b"Interview Ready", recruiter.get(review).data)

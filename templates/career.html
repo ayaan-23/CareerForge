@@ -260,7 +260,23 @@
                     {% endfor %}
                 </select>
             </label>
+            <label>Qualification
+                <input type="search" name="qualification" value="{{ qualification }}" maxlength="100" placeholder="Search submitted education">
+            </label>
+            <label>Skills
+                <input type="search" name="skills" value="{{ skills }}" maxlength="200" placeholder="Separate skills with commas">
+            </label>
+            <label>Minimum skill match (%)
+                <input type="number" name="min_match" min="0" max="100" step="1" value="{{ minimum_match if minimum_match is not none else '' }}">
+            </label>
+            <label>Interview badge
+                <select name="shared_badge">
+                    <option value="">Any</option>
+                    <option value="1"{% if shared_only %} selected{% endif %}>Shared badge only</option>
+                </select>
+            </label>
             <button type="submit">Filter applicants</button>
+            <a href="{{ url_for('career.applicants', job_id=job.id) }}">Clear filters</a>
         </form>
         <p>Applicants are ordered by required skills matched. Review the submitted profiles before shortlisting.</p>
         {% for applicant in applicants %}
