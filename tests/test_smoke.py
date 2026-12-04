@@ -3,6 +3,7 @@ import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from docx import Document
 from werkzeug.datastructures import MultiDict
@@ -68,13 +69,38 @@ class SmokeTest(unittest.TestCase):
         job = {"title": "Python Developer", "company": "Sample", "description": "Build APIs",
                "qualifications": "B.E.", "skills": "Python, SQL"}
         self.assertEqual(submit(recruiter, "/career/jobs/new", job).status_code, 302)
-        self.assertIn(b"50.0% skill match", student.get("/career/dashboard?q=sample").data)
+        edited = {**job, "description": "Build and test APIs"}
+        self.assertEqual(submit(recruiter, "/career/jobs/1/edit", edited).status_code, 302)
+        search_page = student.get("/career/dashboard?q=sample")
+        self.assertIn(b"Build and test APIs", search_page.data)
+        self.assertIn(b"50.0% skill match", search_page.data)
         self.assertIn(b"No jobs match", student.get("/career/dashboard?q=notpresent").data)
         self.assertEqual(student.get("/career/jobs/1/resume").status_code, 200)
         self.assertEqual(submit(student, "/career/dashboard", {}, "/career/jobs/1/apply").status_code, 302)
         review = "/career/jobs/1/applicants"
         self.assertIn(b"student@example.com", recruiter.get(review).data)
         self.assertEqual(student.get(review).status_code, 403)
+        badge_route = "/career/jobs/1/application/badge"
+        self.assertNotIn(b"Share interview badge", student.get("/career/dashboard").data)
+        self.assertEqual(submit(student, "/career/dashboard", {"action": "share"}, badge_route).status_code, 302)
+        self.assertNotIn(b"Interview Ready", recruiter.get(review).data)
+
+        attempt = submit(student, "/career/dashboard", {}, "/career/jobs/1/practice")
+        self.assertEqual(attempt.status_code, 302)
+        page = student.get(attempt.location)
+        question_count = page.data.count(b'name="answer"')
+        self.assertGreater(question_count, 0)
+        answers = [("answer", "Private answer text")] * question_count
+        with patch("career.evaluate_answer", return_value={"score": 75, "feedback": []}):
+            self.assertEqual(submit(student, attempt.location, answers).status_code, 302)
+        self.assertIn(b"Interview Ready", student.get("/career/practice").data)
+        self.assertIn(b"Share interview badge", student.get("/career/dashboard").data)
+        self.assertEqual(submit(student, "/career/dashboard", {"action": "share"}, badge_route).status_code, 302)
+        shared = recruiter.get(review).data
+        self.assertIn(b"Interview Ready", shared)
+        self.assertNotIn(b"Private answer text", shared)
+        self.assertEqual(submit(student, "/career/dashboard", {"action": "remove"}, badge_route).status_code, 302)
+        self.assertNotIn(b"Interview Ready", recruiter.get(review).data)
         self.assertEqual(submit(recruiter, review, {}, review + "/1/shortlist").status_code, 302)
         self.assertEqual(submit(recruiter, "/career/dashboard", {}, "/career/jobs/1/close").status_code, 302)
         self.assertNotIn(b"Python Developer", student.get("/career/dashboard").data)
