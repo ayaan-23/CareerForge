@@ -245,12 +245,16 @@ def dashboard():
     applications = {}
     query = ""
     tracking = False
+    application_status = ""
     student_skills = {}
     if g.career_user["role"] == "student":
         query = request.args.get("q", "").strip()[:100]
         tracking = request.args.get("view") == "applications"
         if tracking:
             query = ""
+            requested_status = request.args.get("status", "")
+            if requested_status in ("Submitted", "Shortlisted"):
+                application_status = requested_status
         jobs = db.execute(
             """
             SELECT jobs.*, closed_jobs.job_id IS NOT NULL AS closed
@@ -258,10 +262,11 @@ def dashboard():
             WHERE CASE WHEN ? THEN EXISTS (
                 SELECT 1 FROM applications
                 WHERE applications.job_id = jobs.id AND student_id = ?
+                  AND (? = '' OR status = ?)
             ) ELSE closed_jobs.job_id IS NULL END
             ORDER BY jobs.id DESC
             """,
-            (tracking, g.career_user["id"]),
+            (tracking, g.career_user["id"], application_status, application_status),
         ).fetchall()
         if query:
             terms = query.casefold().split()
@@ -313,7 +318,7 @@ def dashboard():
     return render_template(
         "career.html", page="dashboard", jobs=jobs, matches=matches,
         has_profile_skills=bool(student_skills), applications=applications, query=query,
-        tracking=tracking,
+        tracking=tracking, application_status=application_status,
     )
 
 
@@ -696,4 +701,15 @@ def close_job(job_id):
             (job_id,),
         )
     flash("Job closed to new applications.")
+    return redirect(url_for("career.dashboard", _anchor=f"job-{job_id}"))
+
+
+@career.post("/jobs/<int:job_id>/reopen")
+@require_role("recruiter")
+def reopen_job(job_id):
+    recruiter_job(job_id)
+    db = get_db()
+    with db:
+        db.execute("DELETE FROM closed_jobs WHERE job_id = ?", (job_id,))
+    flash("Job reopened to applications.")
     return redirect(url_for("career.dashboard", _anchor=f"job-{job_id}"))

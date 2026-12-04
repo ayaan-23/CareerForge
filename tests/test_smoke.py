@@ -118,6 +118,13 @@ class SmokeTest(unittest.TestCase):
         tracked = student.get("/career/dashboard?view=applications")
         self.assertIn(b"Shortlisted", tracked.data)
         self.assertIn(b"Closed to new applications", tracked.data)
+        self.assertIn(b"Python Developer", student.get("/career/dashboard?view=applications&status=Shortlisted").data)
+        self.assertIn(b"No applications with this status", student.get("/career/dashboard?view=applications&status=Submitted").data)
+        reopen = "/career/jobs/1/reopen"
+        self.assertEqual(submit(student, "/career/dashboard", {}, reopen).status_code, 403)
+        self.assertEqual(submit(recruiter, "/career/dashboard", {}, reopen).status_code, 302)
+        self.assertIn(b"50.0% skill match", student.get("/career/dashboard?q=sample").data)
+        self.assertIn(b"Shortlisted", student.get("/career/dashboard?view=applications").data)
 
 
 def setUpModule():

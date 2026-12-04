@@ -81,6 +81,18 @@
             {% if tracking %}
                 <a class="button" href="{{ url_for('career.dashboard') }}">Browse jobs</a>
                 <h2>My applications</h2>
+                <form class="dashboard-search" method="get" action="{{ url_for('career.dashboard') }}">
+                    <input type="hidden" name="view" value="applications">
+                    <label>Application status
+                        <select name="status">
+                            <option value="">All statuses</option>
+                            {% for status in ('Submitted', 'Shortlisted') %}
+                                <option value="{{ status }}"{% if application_status == status %} selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <button type="submit">Filter</button>
+                </form>
             {% else %}
                 <a class="button" href="{{ url_for('career.dashboard', view='applications') }}">My applications</a>
             {% endif %}
@@ -169,7 +181,12 @@
                 {% else %}
                     <p><a href="{{ url_for('career.applicants', job_id=job.id) }}">Review applicants</a></p>
                     <p><a href="{{ url_for('career.new_job', job_id=job.id) }}">Edit job</a></p>
-                    {% if not job.closed %}
+                    {% if job.closed %}
+                        <form method="post" action="{{ url_for('career.reopen_job', job_id=job.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Reopen job</button>
+                        </form>
+                    {% else %}
                         <form method="post" action="{{ url_for('career.close_job', job_id=job.id) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit">Close job</button>
@@ -178,7 +195,7 @@
                 {% endif %}
             </article>
         {% else %}
-            <p>{{ 'No jobs match your search.' if query else 'You haven’t applied to any jobs yet.' if tracking else 'No jobs posted yet.' }}</p>
+            <p>{{ 'No jobs match your search.' if query else 'No applications with this status.' if application_status else 'You haven’t applied to any jobs yet.' if tracking else 'No jobs posted yet.' }}</p>
         {% endfor %}
     {% elif page == 'practice_history' %}
         <h1>Interview history</h1>
